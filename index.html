@@ -15,10 +15,10 @@
       content="浏览器实时渲染的 50 × 50 米针叶林。按 V 切换林中与全景，按 P 查看帧率。"
     />
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-BHn2EQNc.js"></script>
+    <script type="module" crossorigin src="./assets/index-A5Ha-XNV.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-core-CGvIUUjv.js">
     <link rel="modulepreload" crossorigin href="./assets/three-webgl-Ca14JJm1.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-ChizFz-f.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-u2b0Ng-5.css">
   </head>
   <body>
     <canvas
@@ -115,6 +115,7 @@
             <button data-weather="overcast">阴天</button>
             <button data-weather="fog">雾天</button>
             <button data-weather="rain">雨天</button>
+            <button data-weather="snow" title="手动降雪，地面和松枝会逐渐积雪">雪天</button>
           </div>
           <div class="levels">
             <label for="fog">雾浓度</label>
@@ -123,6 +124,14 @@
             <label for="rain">雨量</label>
             <input id="rain" type="range" min="0" max="100" value="0" />
             <span id="rain-value">0%</span>
+            <label for="snow">雪量</label>
+            <input id="snow" type="range" min="0" max="100" value="0" />
+            <span id="snow-value">0%</span>
+          </div>
+          <div id="snow-cover" title="积雪相对厚度，停雪后逐渐消融" hidden>
+            <span>积雪</span>
+            <span id="snow-ground"></span>
+            <span id="snow-branches"></span>
           </div>
           <div class="wind">
             <div class="wind-sliders">
