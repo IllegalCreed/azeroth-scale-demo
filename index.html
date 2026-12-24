@@ -15,10 +15,10 @@
       content="浏览器实时渲染的 50 × 50 米针叶林。按 V 切换林中与全景，按 P 查看帧率。"
     />
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-BqFF65h_.js"></script>
+    <script type="module" crossorigin src="./assets/index-olSdCHAd.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-core-Bm6PGcOG.js">
     <link rel="modulepreload" crossorigin href="./assets/three-webgl-D63VlTHN.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BT0lMoq-.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-zngJMbsj.css">
   </head>
   <body>
     <canvas
@@ -91,9 +91,19 @@
         <div class="weather">
           <div class="row">
             <strong>天气</strong>
-            <button class="small" id="weather-auto" aria-pressed="false" title="清晨有雾，午后转雨，入夜放晴">
-              随昼夜变化
-            </button>
+            <div class="speeds">
+              <button class="small" id="lens" aria-pressed="true" title="林中下雨时在视野边缘显示薄雾和水滴">
+                镜头雨雾
+              </button>
+              <button
+                class="small"
+                id="weather-auto"
+                aria-pressed="false"
+                title="清晨有雾，午后转雨，入夜放晴"
+              >
+                随昼夜变化
+              </button>
+            </div>
           </div>
           <div class="row presets">
             <button data-weather="clear">晴天</button>
@@ -108,6 +118,32 @@
             <label for="rain">雨量</label>
             <input id="rain" type="range" min="0" max="100" value="0" />
             <span id="rain-value">0%</span>
+          </div>
+          <div class="wind">
+            <div class="wind-sliders">
+              <label for="wind-strength">风力<span id="wind-value"></span></label>
+              <input id="wind-strength" type="range" min="0" max="100" aria-label="风力" />
+              <label for="wind-direction">风向<span id="wind-heading"></span></label>
+              <input id="wind-direction" type="range" min="0" max="360" aria-label="风向" />
+            </div>
+            <svg id="wind-rose" viewBox="0 0 80 80" aria-hidden="true">
+              <title>点击或拖动罗盘，选择风吹向的方位</title>
+              <circle cx="40" cy="40" r="25" fill="none" stroke="currentColor" opacity=".58" />
+              <path d="M22 22l4 4m28 28 4 4M22 58l4-4m28-28 4-4" stroke="currentColor" opacity=".7" />
+              <text x="40" y="8">北</text>
+              <text x="72" y="40">东</text>
+              <text x="40" y="72">南</text>
+              <text x="8" y="40">西</text>
+              <g id="wind-arrow">
+                <path d="M40 18 47 42 40 38 33 42Z" fill="currentColor" />
+                <path
+                  d="M40 38V59m-5-8 5-4 5 4m-10 6 5-4 5 4"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.6"
+                />
+              </g>
+            </svg>
           </div>
         </div>
         <div class="mix">
