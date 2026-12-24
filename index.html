@@ -15,16 +15,16 @@
       content="浏览器实时渲染的 50 × 50 米针叶林。按 V 切换林中与全景，按 P 查看帧率。"
     />
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-g-vkB5ra.js"></script>
+    <script type="module" crossorigin src="./assets/index-BHn2EQNc.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-core-CGvIUUjv.js">
     <link rel="modulepreload" crossorigin href="./assets/three-webgl-Ca14JJm1.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CaH9YCll.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-ChizFz-f.css">
   </head>
   <body>
     <canvas
       id="scene"
       tabindex="0"
-      aria-label="50 米见方的腐败松林，拖动环顾，WASD 行走，V 切换视角"
+      aria-label="50 米见方的腐败松林，拖动环顾，WASD 行走，空格跳跃，V 切换视角"
     ></canvas>
     <div id="hud" hidden>
       <div class="zone">
@@ -169,6 +169,7 @@
       <div id="guide"></div>
       <output id="stats" hidden></output>
       <div id="stick"><i></i></div>
+      <button id="jump" type="button" aria-keyshortcuts="Space">跳跃</button>
     </div>
     <div id="loading" role="status">正在进入松林</div>
   </body>
