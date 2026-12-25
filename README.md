@@ -1,131 +1,143 @@
 <h1 align="center">Azeroth Scale</h1>
 
 <p align="center">
-  <strong>银松森林 · Silverpine Forest</strong><br>
-  500 × 500 米连续林地 &nbsp; · &nbsp; 13 处快速移动地点 &nbsp; · &nbsp; 浏览器实时渲染
+  <strong>English</strong> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
 <p align="center">
-  <strong><a href="https://illegalcreed.github.io/azeroth-scale-demo/">进入银松森林</a></strong> &nbsp; · &nbsp;
-  <a href="https://illegalcreed.github.io/azeroth-scale-demo/?farm=yard">从荒废农场出发</a> &nbsp; · &nbsp;
-  <a href="https://illegalcreed.github.io/azeroth-scale-demo/?lake=shallows">潜入洛丹米尔湖</a>
+  <strong>Silverpine Forest</strong><br>
+  500 × 500 m of continuous woodland &nbsp; · &nbsp; 13 fast travel destinations &nbsp; · &nbsp; Play in your browser
 </p>
 
-[![林间入口，老松下的野兔和橙色菌丛。点击开始探索](screenshots/woodland.jpg)](https://illegalcreed.github.io/azeroth-scale-demo/)
+<p align="center">
+  <strong><a href="https://illegalcreed.github.io/azeroth-scale-demo/?lang=en">Enter Silverpine Forest</a></strong> &nbsp; · &nbsp;
+  <a href="https://illegalcreed.github.io/azeroth-scale-demo/?farm=yard&amp;lang=en">Start at the farm</a> &nbsp; · &nbsp;
+  <a href="https://illegalcreed.github.io/azeroth-scale-demo/?lake=shallows&amp;lang=en">Dive into Lordamere Lake</a>
+</p>
 
-站在林间入口，视线离地 **1.66 米**，左前方的老松高 **22 米**。走过倒木，向西能找到一条石板旧道，向东能一直走到洛丹米尔湖。
+<p align="center">
+  Watch the 60-second trailer &nbsp; · &nbsp; <a href="https://illegalcreed.github.io/azeroth-scale-demo/trailers/silverpine-en.mp4">English</a> &nbsp; · &nbsp; <a href="https://illegalcreed.github.io/azeroth-scale-demo/trailers/silverpine-zh.mp4">简体中文</a>
+</p>
 
-**Azeroth Scale** 是一款浏览器 3D 探索游戏，目标是按 **1:1 的尺度**呈现艾泽拉斯。第一片试验林地选在银松森林，每个场景单位代表一米。最初 50 米见方的样地现在只占地图的百分之一。从山洞到湖底，整片 25 公顷的林地可以连续探索。
+[![A hare and orange mushrooms at the foot of an old pine. Select to play.](screenshots/woodland.jpg)](https://illegalcreed.github.io/azeroth-scale-demo/?lang=en)
 
-场景采用原创布局，地形、建筑和动植物由程序建模。在支持 WebGL 2 的浏览器中打开即可用键鼠或触屏游玩。
+At the forest entrance, your eyes are **1.66 metres** above the ground. The pine just ahead on your left stands **22 metres** tall. Step over the fallen log and turn west for the old stone road, or head east until you reach Lordamere Lake.
 
-## 第一次进森林
+**Azeroth Scale** is a 3D exploration game built around the idea of experiencing Azeroth at **1:1 scale**. In this first playable stretch of Silverpine Forest, one world unit equals one metre. The original 50-metre test plot now covers just one percent of the map. You can travel from a mountain cave to the lakebed without a loading screen.
 
-用 `WASD` 行走，拖动视角。按 `V` 看整片林地，点击地名或双击地面就能落到林中。按 `N` 收起或展开小地图，在林中按 `R` 回到入口。
+The terrain, buildings, plants and wildlife are modelled procedurally in an original layout. Play with a keyboard and mouse or a touchscreen in a WebGL 2 browser.
 
-想直接去某个地点，先按 `F` 打开快速移动菜单，再按对应的数字或字母。也可以点击左上角的「快速移动」。
+## Choose your language
+
+Use the globe next to **Fast travel** to switch between English, Simplified Chinese and Traditional Chinese without leaving the scene. The game remembers your choice on this device. A link with `?lang=en`, `?lang=zh-CN` or `?lang=zh-TW` takes priority over saved preferences and browser settings.
+
+## Your first walk
+
+Move with `WASD` and drag to look around. Press `V` to see the whole forest, then select a place name or double-click the ground to drop in. Press `N` to fold the minimap and `R` to return to the entrance while walking.
+
+For a shortcut, press `F` and then the destination key shown below. You can also open **Fast travel** in the upper left.
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="screenshots/map.jpg" width="100%" alt="整片银松森林，西北是山脊，东侧是湖岸"><br>
-      <strong>林地全景</strong> · <kbd>V</kbd><br>
-      找到西北的山脊，沿着林间旧道向南看。东边亮起来的那一线是湖岸。
+      <img src="screenshots/map.jpg" width="100%" alt="The northwest ridge, forest road and eastern lakeshore"><br>
+      <strong>Overview</strong> · <kbd>V</kbd><br>
+      Find the ridge in the northwest and trace the old road south. The pale strip to the east is the lakeshore.
     </td>
     <td width="50%" valign="top">
-      <img src="screenshots/camp.jpg" width="100%" alt="暮色中的帐篷、木箱和篝火"><br>
-      <strong>林间营地</strong> · <kbd>F</kbd> → <kbd>6</kbd><br>
-      白天火塘里只剩一缕烟。把时间拨到傍晚，等篝火照亮帐篷。
+      <img src="screenshots/camp.jpg" width="100%" alt="Tents and crates around a campfire at dusk"><br>
+      <strong>Forest Camp</strong> · <kbd>F</kbd> → <kbd>6</kbd><br>
+      By day, a thread of smoke rises from the ashes. Set the clock to dusk and watch the firelight spread across the tents.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <a href="https://illegalcreed.github.io/azeroth-scale-demo/?farm=yard"><img src="screenshots/farmstead.jpg" width="100%" alt="农舍、石井和风车，点击进入荒废农场"></a><br>
-      <strong>荒废农场</strong> · <kbd>F</kbd> → <kbd>B</kbd><br>
-      经过水井走进主屋，沿木梯上楼，或下到酒窖找橡木桶。院子另一头是谷仓。
+      <a href="https://illegalcreed.github.io/azeroth-scale-demo/?farm=yard&amp;lang=en"><img src="screenshots/farmstead.jpg" width="100%" alt="A farmhouse, stone well and windmill"></a><br>
+      <strong>Abandoned Farm</strong> · <kbd>F</kbd> → <kbd>B</kbd><br>
+      Pass the well and step inside. Take the wooden stairs up to the sleeping quarters or down to the oak barrels in the cellar.
     </td>
     <td valign="top">
-      <img src="screenshots/withered.jpg" width="100%" alt="北坡的枯松树皮开裂，树干上长着层层菌架"><br>
-      <strong>腐化枯松林</strong> · <kbd>F</kbd> → <kbd>3</kbd><br>
-      往北坡走，留意树皮上的裂口和渐渐稀疏的草。两株老松之间躺着一具鹿骸。
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <img src="screenshots/graveyard.jpg" width="100%" alt="破损铁门后通向墓穴的石径"><br>
-      <strong>松影墓园</strong> · <kbd>F</kbd> → <kbd>G</kbd><br>
-      穿过残破的铁门，左边有一座被掘开的墓。沿石径直走，拱门后有向下的台阶。
-    </td>
-    <td valign="top">
-      <img src="screenshots/crypt.jpg" width="100%" alt="烛火照亮墓室中的石棺、拱顶和壁龛"><br>
-      <strong>地下墓室</strong> · <kbd>F</kbd> → <kbd>U</kbd><br>
-      借烛光看石棺和墙上的壁龛。往西穿过回廊，左转上楼就能回到墓园。
+      <img src="screenshots/withered.jpg" width="100%" alt="Split bark and shelf fungi on the northern slope"><br>
+      <strong>Blighted Pines</strong> · <kbd>F</kbd> → <kbd>3</kbd><br>
+      Watch the grass thin out as you climb the northern slope. A fallen deer lies between two old pines.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <img src="screenshots/lakeshore.jpg" width="100%" alt="日出时野鸭游过浅滩的香蒲和睡莲"><br>
-      <strong>洛丹米尔湖</strong> · <kbd>F</kbd> → <kbd>0</kbd><br>
-      日出时到东岸看野鸭。穿过香蒲走进水里，脚下逐渐变深，人物会自动浮起。
+      <img src="screenshots/graveyard.jpg" width="100%" alt="A stone path leads past broken iron gates"><br>
+      <strong>Pineshade Cemetery</strong> · <kbd>F</kbd> → <kbd>G</kbd><br>
+      Look left for an open grave just beyond the gates. Follow the stone path through the arch to find the stairs.
     </td>
     <td valign="top">
-      <a href="https://illegalcreed.github.io/azeroth-scale-demo/?lake=shallows"><img src="screenshots/shallows.jpg" width="100%" alt="浅滩石块旁的水草和金色小鱼，点击进入水下"></a><br>
-      <strong>水下探索</strong> · <kbd>X</kbd> 下潜，空格上浮<br>
-      浅滩的小鱼成群游动。往深处游，长带叶逐渐让位给矮小的轮藻和裸露的湖床。
+      <img src="screenshots/crypt.jpg" width="100%" alt="Candlelit burial niches around a stone sarcophagus"><br>
+      <strong>Crypt</strong> · <kbd>F</kbd> → <kbd>U</kbd><br>
+      Look for coffins recessed into the walls. To return, head west through the passage and turn left at the stairs.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="screenshots/lakeshore.jpg" width="100%" alt="Ducks among cattails and water lilies at sunrise"><br>
+      <strong>Lordamere Lake</strong> · <kbd>F</kbd> → <kbd>0</kbd><br>
+      Visit the eastern shore at dawn. Wade past the cattails and you will start floating as the lakebed drops away.
+    </td>
+    <td valign="top">
+      <a href="https://illegalcreed.github.io/azeroth-scale-demo/?lake=shallows&amp;lang=en"><img src="screenshots/shallows.jpg" width="100%" alt="Small golden fish over a rocky lakebed"></a><br>
+      <strong>Underwater</strong> · <kbd>X</kbd> to dive, <kbd>Space</kbd> to surface<br>
+      Swim with the shoals. In deeper water, long ribbons of grass give way to low stonewort and patches of bare sand.
     </td>
   </tr>
 </table>
 
-**直接从水下开始**　[浅滩](https://illegalcreed.github.io/azeroth-scale-demo/?lake=shallows) · [水下草床](https://illegalcreed.github.io/azeroth-scale-demo/?lake=meadow) · [深水区](https://illegalcreed.github.io/azeroth-scale-demo/?lake=deep)
+**Start underwater** &nbsp; [Shallows](https://illegalcreed.github.io/azeroth-scale-demo/?lake=shallows&lang=en) · [Submerged meadow](https://illegalcreed.github.io/azeroth-scale-demo/?lake=meadow&lang=en) · [Deep water](https://illegalcreed.github.io/azeroth-scale-demo/?lake=deep&lang=en)
 
 <details>
-<summary><strong>全部 13 处快速移动地点</strong></summary>
+<summary><strong>All 13 fast travel destinations</strong></summary>
 
-| 按 F 后 | 地点 | 按 F 后 | 地点 |
+| After F | Destination | After F | Destination |
 | --- | --- | --- | --- |
-| `1` | 林间入口 | `8` | 营地小径 |
-| `2` | 西北山洞 | `9` | 岩洞大厅 |
-| `3` | 腐化枯松林 | `0` | 洛丹米尔湖 |
-| `4` | 东侧林坡 | `B` | 荒废农场 |
-| `5` | 低地草甸 | `G` | 松影墓园 |
-| `6` | 林间营地 | `U` | 地下墓室 |
-| `7` | 旧道岔口 | | |
+| `1` | Forest Entrance | `8` | Camp Trail |
+| `2` | Northwest Cave | `9` | Cavern Hall |
+| `3` | Blighted Pines | `0` | Lordamere Lake |
+| `4` | Eastern Slope | `B` | Abandoned Farm |
+| `5` | Lowland Meadow | `G` | Pineshade Cemetery |
+| `6` | Forest Camp | `U` | Crypt |
+| `7` | Old Crossroads | | |
 
-菜单里可以返回上一个地点。菜单关闭时，单按 `G` 去林间看双月，单按 `B` 切换血月。
+Choose **Go back** to return to your previous location. With the menu closed, `G` takes you to the moon lookout and `B` toggles the blood moon.
 
-![岩洞大厅里，蓝色晶簇在浅水中映出倒影](screenshots/cavern.jpg)
+![Blue crystals reflected in the shallow pool inside Cavern Hall](screenshots/cavern.jpg)
 
 </details>
 
-## 在同一个岔口等一场雪
+## Watch the old road disappear under snow
 
-按 `F` 后按 `7` 到旧道岔口。按 `T` 选择雪天，先看雪片落在松枝上，再看雪慢慢填平石板间的缝隙。把风向从东调到西，树枝和飘雪会一起转向。
+Press `F`, then `7`. Open the weather panel with `T` and choose **Snow**. Snow catches on the branches and gradually fills the gaps between the paving stones. Turn the wind compass and watch the snowflakes change course with the trees.
 
-| 晴天 | 积雪后 |
+| Clear | After snowfall |
 | --- | --- |
-| ![林中石板路旁的木刻路标](screenshots/crossroads.jpg) | ![同一视角，松枝、栅栏和旧道覆上积雪](screenshots/snowfall.jpg) |
+| ![A carved sign beside the stone road](screenshots/crossroads.jpg) | ![The same trees, fences and road under snow](screenshots/snowfall.jpg) |
 
-林中的一天默认用 **8 分钟**。打开声音，听黄昏的鸟鸣渐渐让位给虫声。也可以暂停时钟，让一场雨慢慢在路上积出水洼。
+A day lasts **eight minutes** by default. Turn on sound to hear the last birds give way to crickets at dusk. Pause the clock during a downpour and watch puddles form in the ruts.
 
 <details>
-<summary><strong>移动、天气与界面操作</strong></summary>
+<summary><strong>Movement, weather and controls</strong></summary>
 
-| 操作 | 控制 |
+| Action | Controls |
 | --- | --- |
-| 行走与跳跃 | `WASD` 移动，`Shift` 加速，空格跳跃。拖动鼠标或用方向键环顾 |
-| 游泳 | 低头向前游或按住 `X` 下潜，松开移动键保持深度，按住空格上浮 |
-| 视角 | `1` 林中，`2` 全景，`V` 切换。全景下左键旋转，右键平移，滚轮缩放，`[` 和 `]` 查看地下细节 |
-| 昼夜 | `T` 或点击时间。可暂停、拖动时钟、调整流速，或直达日出、正午、日落和双月 |
-| 天气 | 晴、阴、雾、雨、雪。雾浓度、雨量和雪量可以单独调节。开启「随昼夜变化」会自动经历晴、雾、阴、雨，雪天需手动选择 |
-| 风和镜头 | 用罗盘指定风吹向的方位。天气面板可开关镜头水珠和霜花，全景保持清晰 |
-| 声音 | `M` 开关声音，默认关闭。音乐与环境声可分别调节 |
-| 界面 | `N` 小地图，`H` 隐藏或显示界面，`P` 查看帧率、分辨率、坐标和区块载入情况 |
-| 触屏 | 左下摇杆移动，拖动右侧环顾，点「跳跃」起跳，游泳时长按「上浮」。全景用双指缩放和平移 |
+| Walk and jump | `WASD` to move, `Shift` to run, `Space` to jump. Drag or use the arrow keys to look around. |
+| Swim | Look down and swim forward or hold `X` to dive. Release movement keys to hold depth. Hold `Space` to surface. |
+| Change view | `1` for Walk, `2` for Overview, `V` to switch. In Overview, drag to orbit, right-drag to pan, scroll to zoom and use `[` and `]` to inspect buried objects. |
+| Time | Press `T` or click the clock. Pause, scrub, change speed or jump to sunrise, noon, sunset or the twin moons. |
+| Weather | Choose clear skies, overcast, fog, rain or snow. Adjust intensity with the sliders. Auto weather follows the day cycle. Select snow manually. |
+| Wind and lens | Set the direction the wind blows towards. Toggle droplets, frost and underwater lens effects. Overview stays clear. |
+| Audio | `M` toggles sound, off by default. Adjust music and ambience separately. |
+| Interface | `N` toggles the minimap, `H` hides the interface and `P` shows frame rate, resolution, coordinates and tile statistics. |
+| Touch | Move with the left stick, drag on the right, tap Jump or hold Surface. Use two fingers to zoom and pan in Overview. |
 
 </details>
 
-## 这片森林如何运行
+## How the forest runs
 
-游戏使用 TypeScript、Three.js 和 GLSL。地表分成 **400 个 25 米见方的区块**。远处的地形和树木保留轮廓，靠近后由后台线程补上树皮、林下植物和路面细节。切到全景时，能看到刚走过的同一条路。
+TypeScript, Three.js and GLSL power the scene. **400 tiles**, each 25 metres square, cover the terrain. Distant trees retain their silhouettes while a worker builds detailed bark, ground cover and paving as you approach. Overview shows the same world you just walked through.
 
-在一台开发机上以 2087 × 1174 像素对比了 26 个场景，每项预热后采集 60 帧。全景平均帧率从 40.2 提升到 69.2 FPS，湖岸暴雨从 47.6 提升到 68.6 FPS。谷仓和风雪偶尔仍有慢帧。实际表现取决于设备、分辨率和浏览器。
+An earlier benchmark sampled 60 frames per view after warm-up across 26 scenes on one development machine at 2087 × 1174. Average frame rate rose from 40.2 to 69.2 FPS in Overview and from 47.6 to 68.6 FPS in a lakeside storm. The barn and heavy snow still had occasional slow frames. Results depend on hardware, resolution and browser.

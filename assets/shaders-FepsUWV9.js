@@ -375,13 +375,118 @@ vec3 cavernLight() {
   return result;
 }
 #endif
-`,i=`// Display-space water, matching the forest's hand-painted material pass.
+`,i=`// Shared by the open sky and the ray reflected in the lake. windTravel
+// comes from the same wind field so cloud cover and drift stay in phase.
+uniform vec3 sunDir, moonDir, childDir, strikeDir;
+uniform float daylight, twilight, blood, cloudCover, rainfall, flash, time;
+
+float hash(vec2 p) {
+  vec3 p3 = fract(p.xyx*.1031);
+  p3 += dot(p3, p3.yzx+33.33);
+  return fract((p3.x + p3.y)*p3.z);
+}
+float noise(vec2 p) {
+  vec2 a=floor(p),b=fract(p);
+  b=b*b*(3.-2.*b);
+  return mix(mix(hash(a),hash(a+vec2(1.,0.)),b.x),
+             mix(hash(a+vec2(0.,1.)),hash(a+1.),b.x),b.y);
+}
+float fbm(vec2 p) {
+  return .51*noise(p)+.27*noise(p*2.08)+.14*noise(p*4.19)+.08*noise(p*9.57);
+}
+vec3 warmSky(){
+  return mix(vec3(.99,.343,.155),vec3(1.,.65,.29),smoothstep(-.6,.6,sunDir.x));
+}
+float stars(vec2 p) {
+  vec2 cell=floor(p);
+  float star=hash(cell);
+  vec2 uv=fract(p)-.22-.56*vec2(hash(cell+3.),hash(cell-7.));
+  float r=length(uv);
+  return smoothstep(.92,1.,star)*(.8+.2*sin(time*1.25+star*830.))*
+    (exp(-r*r*290.)+.10*exp(-r*r*26.));
+}
+
+// Noise at several scales gives the silver highlands and darker low basins.
+vec3 satellite(vec3 sky, vec2 uv, vec3 tint, float alpha, float eclipse) {
+  float r=length(uv);
+  float glow=.24*exp(-r*r*.27)+.32*exp(-abs(r-1.)*6.);
+  sky+=glow*tint*alpha;
+  if(r>1.035) return sky;
+  float h=sqrt(max(0.,1.-r*r));
+  vec2 p=uv*(1.-h*.28)+.12*h;
+  float basin=fbm(p*5.+32.);
+  float marks=fbm(uv*14.+3.)-.49;
+  float mineral=.66+.33*smoothstep(.32,.66,basin+.2*marks)+.36*marks+.13*noise(p*91.);
+  vec3 normal=normalize(vec3(uv,h));
+  float diffuse=clamp(dot(normal,normalize(vec3(-.46,.26,.94))),0.,1.);
+  vec3 lit=tint*(mineral*(.77+.35*diffuse)+.35*pow(1.-h,3.));
+  lit=mix(lit,lit*(.22+.70*r+.28*diffuse)+vec3(.49,.12,.016)*pow(r,9.),eclipse);
+  return mix(sky,lit,(1.-smoothstep(.985,1.01,r))*alpha);
+}
+vec2 disc(vec3 ray,vec3 dir,float radius) {
+  vec3 right=normalize(cross(dir,vec3(0.,1.,0.)));
+  vec3 up=cross(right,dir);
+  return vec2(dot(ray,right),dot(ray,up))/radius;
+}
+vec3 moonColor() { return mix(vec3(1.11,1.14,1.03),vec3(1.42,.245,.105),blood); }
+vec3 childColor(){ return vec3(.45,.83,1.37)*(1.-blood*.28); }
+vec3 nightSky(float high) {
+  vec3 bottom=mix(vec3(.13,.22,.365),vec3(.47,.097,.12),blood);
+  vec3 top=mix(vec3(.013,.022,.091),vec3(.082,.014,.068),blood);
+  return mix(bottom,top,smoothstep(.0,.87,high));
+}
+
+vec3 cloudySky(vec3 clear,float cloud,float high){
+  vec3 cool=mix(vec3(.50,.58,.64),vec3(.235,.305,.38),high);
+  vec3 dark=mix(vec3(.059,.088,.15),vec3(.19,.052,.079),blood);
+  vec3 overcast=mix(dark,cool,daylight);
+  overcast=mix(overcast,vec3(.39,.31,.34),twilight*.6);
+  overcast*=(.68+.64*cloud)*(1.-.29*rainfall);
+  float opacity=cloudCover*(.76+.24*smoothstep(.19,.59,cloud));
+  return mix(clear,overcast,opacity);
+}
+
+vec3 sky(vec3 ray) {
+  float high=max(0.,ray.y);
+  vec2 p=ray.xz/(high+.18)*2.1-windTravel*.023;
+  // Ripples blur the small cloud octaves and pinpoint stars. Keep the
+  // two large scales in phase and replace the fine ones by their mean.
+  #ifdef LAKE_TOP
+    float cloud=.51*noise(p)+.27*noise(p*2.08)+.11;
+  #else
+    float cloud=fbm(p);
+  #endif
+  vec3 day=mix(vec3(.56,.69,.69),vec3(.14,.22,.32),smoothstep(.01,.88,high));
+  float sun=clamp(dot(ray,sunDir),0.,1.);
+  vec3 amber=mix(warmSky()*(.71+.48*sun),vec3(.102,.096,.208),smoothstep(0.,.7,high));
+  amber+=vec3(.53,.23,.10)*pow(sun,8.);
+  float dark=1.-daylight;
+  vec3 c=mix(mix(nightSky(high),day,daylight),amber,twilight*.97);
+  #ifndef LAKE_TOP
+    vec2 dome=ray.xz/(.38+high);
+    c+=dark*smoothstep(.06,.35,high)*(1.-twilight)*vec3(.86,.91,1.)*
+      (stars(dome*125.)+.36*stars(dome*219.+93.));
+  #endif
+  float sunUp=smoothstep(-.075,.04,sunDir.y);
+  c+=mix(vec3(1.,.89,.6),vec3(1.,.52,.17),twilight)*sunUp*
+    (.10*pow(sun,8.)+.23*pow(sun,92.)+.32*pow(sun,670.)+1.05*smoothstep(.9989,.99904,sun));
+  if(dark>0.){
+    if(dot(ray,moonDir)>.58) c=satellite(c,disc(ray,moonDir,.067),moonColor(),dark,blood);
+    if(dot(ray,childDir)>.65) c=satellite(c,disc(ray,childDir,.029),childColor(),dark,0.);
+  }
+  float haze=smoothstep(.49,.85,cloud);
+  c=mix(c,mix(nightSky(high)*1.53,mix(vec3(.68,.73,.77),vec3(.54,.27,.29),twilight),daylight),haze*.54);
+  c=cloudySky(c,cloud,high);
+  float facing=max(0.,dot(ray,strikeDir));
+  return c+flash*vec3(.65,.79,1.)*(.19+.84*pow(facing,6.))*(.58+.68*cloud);
+}
+`,a=`// Display-space water, matching the forest's hand-painted material pass.
 uniform sampler2D behind,mirrorMap;
 uniform highp sampler2D behindDepth;
 uniform mat4 mirrorVP;
 uniform bool mirrorReady;
 uniform vec2 resolution, clipRange;
-uniform float visibility, time, daylight, cloudCover, rainfall;
+uniform float visibility;
 uniform bool section;
 uniform float worldHalf,atlasSpan,lakeY,mistStrength,snowfall;
 uniform vec4 wakes[2], swimmer, ripples[9];
@@ -391,6 +496,7 @@ uniform vec2 windVector, windTravel;
 varying vec3 point;
 varying float depth;
 
+// SKY
 // FAR_BANK
 
 // Each source gives a world position and forward direction. Drawing the
@@ -436,18 +542,6 @@ vec3 disturbances(){
   }
   return wash;
 }
-float hash(vec2 p){
-  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
-  q+=dot(q,q.yzx+33.33);
-  return fract((q.x+q.y)*q.z);
-}
-float noiseAt(vec2 p){
-  vec2 f=fract(p), i=floor(p);
-  f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
-             mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
-}
-
 float viewZ(vec2 uv){
   float d=texture2D(behindDepth,uv).x;
   return clipRange.x*clipRange.y/mix(clipRange.y,clipRange.x,d);
@@ -469,19 +563,23 @@ void main(){
   // change direction would sweep the waves sideways across the lake.
   vec2 q=point.xz-.19*windTravel;
   float t=time*.42;
-  float swell=noiseAt(q*vec2(.26,.63)+vec2(.21*t,.58*t));
-  vec2 waves=vec2(noiseAt(q*vec2(.85,2.14)+vec2(t,-t)+swell),
-                  noiseAt(q*vec2(1.93,4.6)+vec2(.28*t,1.16*t)+swell))-.5;
+  // At grazing angles a single pixel can cover several whole ripples.
+  // Fade only the frequencies that no longer fit in the footprint.
+  float footprint=max(length(dFdx(q)),length(dFdy(q)));
+  float swell=mix(noise(q*vec2(.26,.63)+vec2(.21*t,.58*t)),.5,smoothstep(.46,1.74,footprint));
+  vec2 waves=vec2(noise(q*vec2(.85,2.14)+vec2(t,-t)+swell),
+                  noise(q*vec2(1.93,4.6)+vec2(.28*t,1.16*t)+swell))-.5;
+  waves*=1.-smoothstep(vec2(.119,.057),vec2(.56,.27),vec2(footprint));
   vec3 wash=disturbances();
   waves+=.53*wash.xy;
-  float sharp=noiseAt(q*vec2(3.1,8.3)-t);
+  float sharp=mix(noise(q*vec2(3.1,8.3)-t),.5,smoothstep(.035,.17,footprint));
   float ripple=.54*waves.x+.34*waves.y+.12*(sharp-.5);
   ripple*=1.04+.46*force;
   if(rainfall>.01){
     vec2 cell=point.xz*4.;
     float pulse=fract(hash(floor(cell))+time*2.1);
     float ring=abs(length(fract(cell)-.5)-.44*pulse);
-    ripple+=rainfall*(1.-smoothstep(.0,.086,ring))*(1.-pulse)*.39;
+    ripple+=rainfall*(1.-smoothstep(.0,.086,ring))*(1.-pulse)*.39*(1.-smoothstep(.024,.16,footprint));
   }
   float level=exp(-.107*depth);
   float reflectance;
@@ -503,7 +601,7 @@ void main(){
     // A cut exposes the interior. Only the actual horizontal interface
     // catches sky reflections. Keep its fine meniscus visible from the side.
     float line=1.-smoothstep(.012,.064+fwidth(depth),depth);
-    float fan=noiseAt(q*.47+vec2(depth*.13,.16*t));
+    float fan=noise(q*.47+vec2(depth*.13,.16*t));
     reflectance=.035+.33*line;
     sparkle=(.13+.28*fan)*line+.04*exp(-depth*.52)*fan;
     bend=vec2(fan-.5,0.)*.37;
@@ -515,18 +613,25 @@ void main(){
   vec3 bottom=texture2D(behind,warped).rgb;
   vec3 hit=point+ray*distanceInWater;
   vec2 caustic=hit.xz+hit.y*vec2(.36,.13);
-  float wave=noiseAt(caustic*.74+t*.31)+.34*noiseAt(caustic*1.9-t*.21);
+  float wave=noise(caustic*.74+t*.31)+.34*noise(caustic*1.9-t*.21);
   float lace=1.-smoothstep(.008,.085,abs(wave-.66));
   float sun=daylight*(1.-.67*cloudCover);
-  vec3 fill=mix(vec3(.32,.51,.68),vec3(1.),daylight)*(1.-.19*cloudCover);
+  vec3 night=mix(vec3(.32,.51,.68),vec3(.68,.19,.28),blood);
+  vec3 fill=mix(night,vec3(1.),daylight);
+  fill=mix(fill,warmSky(),.74*twilight*(1.-.78*cloudCover))*(1.-.19*cloudCover);
   vec3 scatter=mix(vec3(.032,.135,.192),vec3(.15,.445,.483),level);
-  scatter*=.90+.14*noiseAt(q*.15+depth*.065);
-  vec3 sky=vec3(.45,.64,.705)+.18*ripple+.075*(swell-.5);
+  scatter*=.90+.14*noise(q*.15+depth*.065);
+  // The sky is already lit. Tint only the suspended material and foam
+  // with the ambient light, leaving the lakebed visible through the water.
+  vec3 reflected;
   #ifdef LAKE_TOP
+    vec3 mirrored=normalize(vec3(ray.x+.038*waves.g,-ray.y+.23*ripple,ray.z+.045*waves.r));
+    reflected=sky(mirrored)*vec3(.90,.945,.966);
     if(!section && grazing>.42){
-      vec3 mirrored=normalize(vec3(ray.x+.038*waves.g,-ray.y+.23*ripple,ray.z+.045*waves.r));
-      sky=farBank(sky,point,mirrored,1.-smoothstep(.16,.83,max(mistStrength,max(rainfall,snowfall))));
+      reflected=farBank(reflected,point,mirrored,1.-smoothstep(.16,.83,max(mistStrength,max(rainfall,snowfall))));
     }
+  #else
+    reflected=fill*vec3(.45,.64,.705);
   #endif
   vec3 glint=vec3(.82,.94,.98)*sparkle;
   // Transmission falls to ~20% over one visibility length. An object
@@ -537,10 +642,12 @@ void main(){
   // Keep part of the original pixel in the blend and sample the refracted
   // part separately. The two contributions sum to the water's transmission.
   float direct=transmission*.26;
-  vec3 color=fill*(sky*reflectance+scatter*(1.-through)*(1.-reflectance)+glint);
+  vec3 color=reflected*reflectance+fill*(scatter*(1.-through)*(1.-reflectance)+glint);
   #ifdef LAKE_TOP
     if(mirrorReady && reflectance>.066){
-      vec4 projected=mirrorVP*vec4(point.x,lakeY,point.z,1.);
+      // Reflect the eye ray about the mean plane. Flattening the displaced
+      // vertex instead would slide the image with every passing swell.
+      vec4 projected=mirrorVP*vec4(ray.x,-ray.y,ray.z,0.);
       vec2 st=projected.xy/projected.w*.5+.5;
       // Near-surface ripples break the vertical columns of reflected trees.
       st+=vec2(.009*waves.x,.028*ripple+.012*waves.y)*(1.+force)*smoothstep(.0,.5,path);
@@ -548,7 +655,7 @@ void main(){
       float onSheet=smoothstep(.01,.07,min(fade.x,fade.y))*step(.0,projected.w);
       vec4 reflection=texture2D(mirrorMap,clamp(st,0.,1.));
       vec3 bank=reflection.rgb*vec3(.84,.955,.976)+fill*vec3(.026,.045,.051);
-      color+=reflectance*onSheet*reflection.a*.89*(bank-fill*sky);
+      color+=reflectance*onSheet*reflection.a*.89*(bank-reflected);
     }
   #endif
   color+=bottom*(transmission*tint-direct);
@@ -570,7 +677,7 @@ void main(){
     float shore=1.-smoothstep(.026,.46,bed);
     float surge=.5+.5*cos(1.64*time+.29*point.z+.57*sin(.42*point.z-.38*time));
     float crest=.042+(1.-surge)*.074+force*.046+.056*waves.x;
-    float bubbles=noiseAt(point.xz*15.3+waves*2.8-t);
+    float bubbles=noise(point.xz*15.3+waves*2.8-t);
     float rim=bed+.032*(bubbles-.5);
     float skim=1.-smoothstep(.004,.055,abs(rim-crest));
     float laceEdge=1.-smoothstep(.003,.032,abs(rim-crest*2.32-.036*sharp));
@@ -587,7 +694,7 @@ void main(){
   float alpha=1.-direct;
   gl_FragColor=vec4(color/alpha,alpha);
 }
-`,a=`// U follows the rim in metres. V measures depth from the local surface.
+`,o=`// U follows the rim in metres. V measures depth from the local surface.
 // Bedding and fractures are anchored to world elevation, well below the sod.
 uniform sampler2D albedo;
 uniform float daylight, twilight, blood, cloudCover;
@@ -763,7 +870,7 @@ void main() {
   #endif
   gl_FragColor=vec4(color*fill*(.96+.11*vNormal.x),1.);
 }
-`,o=`// Shared by the floor, drop impacts and ground spray. The atlas stores
+`,s=`// Shared by the floor, drop impacts and ground spray. The atlas stores
 // terrain height (RG), overhead sky (B) and spill depth up to 8 cm (A).
 uniform highp sampler2D impactMap;
 uniform sampler2D exposureMap;
@@ -785,7 +892,7 @@ float waterDepth(vec4 groundSample){
   float deficit=1.-fill;
   return .08*(groundSample.a-.018-deficit*deficit*deficit);
 }
-`,s=`attribute vec3 landing;
+`,c=`attribute vec3 landing;
 uniform sampler2D roofDepth;
 uniform mat4 roofVP;
 uniform float rainTime, depthScale, rainfall, mistStrength, downpour, gust;
@@ -903,7 +1010,7 @@ void main() {
     gl_Position=projectionMatrix*view;
   }
 }
-`,c=`uniform sampler2D windMap;
+`,l=`uniform sampler2D windMap;
 uniform vec2 windVector, windTravel;
 uniform vec2 rainLean, parcelMotion;
 
@@ -918,7 +1025,7 @@ vec4 rainParcel(vec2 contact,float height) {
 float rainBand(vec4 parcel){
   return smoothstep(.05,.96,parcel.b);
 }
-`,l=`uniform sampler2D eyeDepth;
+`,u=`uniform sampler2D eyeDepth;
 uniform vec2 resolution;
 uniform float blood, twilight, daylight, flash;
 varying vec2 vUv;
@@ -955,7 +1062,7 @@ void main(){
   color+=vec3(.56,.71,.92)*flash;
   gl_FragColor=vec4(color,shape*alpha);
 }
-`,u=`uniform sampler2D roofDepth;
+`,d=`uniform sampler2D roofDepth;
 uniform mat4 roofVP;
 uniform float depthScale;
 uniform float roofSpan;
@@ -974,7 +1081,7 @@ void main(){
   }
   gl_FragColor=vec4(0.,0.,.15+.85*openSky/21.,1.);
 }
-`,d=`attribute vec2 seed;
+`,f=`attribute vec2 seed;
 uniform vec2 resolution;
 uniform float flight, snowfall, mistStrength, gust;
 uniform bool section;
@@ -1044,7 +1151,7 @@ void main() {
   flake=vec4(alpha,blur,spin,nearBlur);
   gl_Position=projectionMatrix*view;
 }
-`,f=`uniform sampler2D eyeDepth;
+`,p=`uniform sampler2D eyeDepth;
 uniform vec2 resolution;
 uniform float daylight, twilight, blood;
 varying vec4 flake;
@@ -1069,7 +1176,7 @@ void main() {
   light=mix(light,vec3(1.,.8,.69),twilight*.64);
   gl_FragColor=vec4(light,min(.94,shape*flake.x));
 }
-`,p=`uniform float groundSnow, branchSnow;
+`,m=`uniform float groundSnow, branchSnow;
 
 // The vertical canopy atlas is independent of the current wind bearing.
 // Use the same relief for the ground, the rim of the plot and flake contact.
@@ -1082,7 +1189,7 @@ float snowHeight(vec2 xz, float gap) {
   float drift=texture2D(windMap,xz/11.).r;
   return .105*groundSnow*groundSnow*(.34+.66*openness)*(.68+.57*drift);
 }
-`,m=`attribute vec4 tint;
+`,h=`attribute vec4 tint;
 uniform float time, gust;
 uniform bool baking;
 varying vec2 vUv;
@@ -1239,7 +1346,7 @@ void main() {
   #endif
   gl_Position = projectionMatrix * viewMatrix * vec4(p,1.);
 }
-`,h=`uniform sampler2D albedo;
+`,g=`uniform sampler2D albedo;
 uniform sampler2D silverMap;
 uniform sampler2D detailMap;
 uniform sampler2D lightDepth;
@@ -2145,7 +2252,7 @@ void main(){
   #endif
   gl_FragColor = vec4(c,1.);
 }
-`,g=`// Signed distances to the two centrelines and local pine dieback.
+`,_=`// Signed distances to the two centrelines and local pine dieback.
 varying vec4 vRoute;
 varying float vTrail;
 uniform float forkX;
@@ -2258,129 +2365,30 @@ vec3 groundCover(vec3 base, inout vec3 normal, out float ruts) {
   ruts=.044*pool*(rut+.48*hollow*(1.-paving)*smoothstep(.07,.36,rough.b))*clearing*smoothstep(.94,.992,normal.y);
   return mix(base,road,clearing);
 }
-`,_=`#define TOMBLIGHTS CRYPT_COUNT
+`,v=`#define TOMBLIGHTS CRYPT_COUNT
 uniform vec4 cryptLights[TOMBLIGHTS];
 uniform sampler2D imageMap;
 uniform highp sampler3D vaporMap;
-uniform float flash, strikeSeed;
-uniform vec3 strikeDir;
+uniform float strikeSeed;
 uniform vec3 mouth;
 uniform highp sampler2D eyeDepth;
 uniform sampler2D lightDepth;
 uniform mat4 invViewProjection;
 uniform mat4 sunVP;
 uniform vec3 sunlight;
-uniform vec3 sunDir;
-uniform vec3 moonDir;
-uniform vec3 childDir;
-uniform float daylight;
 uniform float decay;
-uniform float twilight;
 uniform float beam;
-uniform float cloudCover;
 uniform float mistStrength;
-uniform float rainfall;
 uniform float snowfall;
-uniform float blood;
 uniform vec3 eye;
 uniform vec2 elevationBounds;
 uniform bool section;
 uniform float underwater, lakeY;
-uniform float time;
 uniform vec2 resolution;
 uniform float downpour, gust;
 varying vec2 vUv;
 
-float hash(vec2 p) {
-  vec3 p3 = fract(p.xyx*.1031);
-  p3 += dot(p3, p3.yzx+33.33);
-  return fract((p3.x + p3.y)*p3.z);
-}
-float noise(vec2 p) {
-  vec2 a=floor(p),b=fract(p);
-  b=b*b*(3.-2.*b);
-  return mix(mix(hash(a),hash(a+vec2(1.,0.)),b.x),
-             mix(hash(a+vec2(0.,1.)),hash(a+1.),b.x),b.y);
-}
-float fbm(vec2 p) {
-  return .51*noise(p)+.27*noise(p*2.08)+.14*noise(p*4.19)+.08*noise(p*9.57);
-}
-vec3 warmSky(){
-  return mix(vec3(.99,.343,.155),vec3(1.,.65,.29),smoothstep(-.6,.6,sunDir.x));
-}
-float stars(vec2 p) {
-  vec2 cell=floor(p);
-  float star=hash(cell);
-  vec2 uv=fract(p)-.22-.56*vec2(hash(cell+3.),hash(cell-7.));
-  float r=length(uv);
-  return smoothstep(.92,1.,star)*(.8+.2*sin(time*1.25+star*830.))*
-    (exp(-r*r*290.)+.10*exp(-r*r*26.));
-}
-
-// Noise at several scales gives the silver highlands and darker low basins.
-vec3 satellite(vec3 sky, vec2 uv, vec3 tint, float alpha, float eclipse) {
-  float r=length(uv);
-  float glow=.24*exp(-r*r*.27)+.32*exp(-abs(r-1.)*6.);
-  sky+=glow*tint*alpha;
-  if(r>1.035) return sky;
-  float h=sqrt(max(0.,1.-r*r));
-  vec2 p=uv*(1.-h*.28)+.12*h;
-  float basin=fbm(p*5.+32.);
-  float marks=fbm(uv*14.+3.)-.49;
-  float mineral=.66+.33*smoothstep(.32,.66,basin+.2*marks)+.36*marks+.13*noise(p*91.);
-  vec3 normal=normalize(vec3(uv,h));
-  float diffuse=clamp(dot(normal,normalize(vec3(-.46,.26,.94))),0.,1.);
-  vec3 lit=tint*(mineral*(.77+.35*diffuse)+.35*pow(1.-h,3.));
-  lit=mix(lit,lit*(.22+.70*r+.28*diffuse)+vec3(.49,.12,.016)*pow(r,9.),eclipse);
-  return mix(sky,lit,(1.-smoothstep(.985,1.01,r))*alpha);
-}
-vec2 disc(vec3 ray,vec3 dir,float radius) {
-  vec3 right=normalize(cross(dir,vec3(0.,1.,0.)));
-  vec3 up=cross(right,dir);
-  return vec2(dot(ray,right),dot(ray,up))/radius;
-}
-vec3 moonColor() { return mix(vec3(1.11,1.14,1.03),vec3(1.42,.245,.105),blood); }
-vec3 childColor(){ return vec3(.45,.83,1.37)*(1.-blood*.28); }
-vec3 nightSky(float high) {
-  vec3 bottom=mix(vec3(.13,.22,.365),vec3(.47,.097,.12),blood);
-  vec3 top=mix(vec3(.013,.022,.091),vec3(.082,.014,.068),blood);
-  return mix(bottom,top,smoothstep(.0,.87,high));
-}
-
-vec3 cloudySky(vec3 clear,float cloud,float high){
-  vec3 cool=mix(vec3(.50,.58,.64),vec3(.235,.305,.38),high);
-  vec3 dark=mix(vec3(.059,.088,.15),vec3(.19,.052,.079),blood);
-  vec3 overcast=mix(dark,cool,daylight);
-  overcast=mix(overcast,vec3(.39,.31,.34),twilight*.6);
-  overcast*=(.68+.64*cloud)*(1.-.29*rainfall);
-  float opacity=cloudCover*(.76+.24*smoothstep(.19,.59,cloud));
-  return mix(clear,overcast,opacity);
-}
-
-vec3 sky(vec3 ray) {
-  float high=max(0.,ray.y);
-  vec2 dome=ray.xz/(.38+high);
-  vec2 p=ray.xz/(high+.18)*2.1-windTravel*.023;
-  float cloud=fbm(p);
-  vec3 day=mix(vec3(.56,.69,.69),vec3(.14,.22,.32),smoothstep(.01,.88,high));
-  float sun=clamp(dot(ray,sunDir),0.,1.);
-  vec3 amber=mix(warmSky()*(.71+.48*sun),vec3(.102,.096,.208),smoothstep(0.,.7,high));
-  amber+=vec3(.53,.23,.10)*pow(sun,8.);
-  float dark=1.-daylight;
-  vec3 c=mix(mix(nightSky(high),day,daylight),amber,twilight*.97);
-  c+=dark*smoothstep(.06,.35,high)*(1.-twilight)*vec3(.86,.91,1.)*
-    (stars(dome*125.)+.36*stars(dome*219.+93.));
-  float sunUp=smoothstep(-.075,.04,sunDir.y);
-  c+=mix(vec3(1.,.89,.6),vec3(1.,.52,.17),twilight)*sunUp*
-    (.10*pow(sun,8.)+.23*pow(sun,92.)+.32*pow(sun,670.)+1.05*smoothstep(.9989,.99904,sun));
-  if(dot(ray,moonDir)>.58) c=satellite(c,disc(ray,moonDir,.067),moonColor(),dark,blood);
-  if(dot(ray,childDir)>.65) c=satellite(c,disc(ray,childDir,.029),childColor(),dark,0.);
-  float haze=smoothstep(.49,.85,cloud);
-  c=mix(c,mix(nightSky(high)*1.53,mix(vec3(.68,.73,.77),vec3(.54,.27,.29),twilight),daylight),haze*.54);
-  c=cloudySky(c,cloud,high);
-  float facing=max(0.,dot(ray,strikeDir));
-  return c+flash*vec3(.65,.79,1.)*(.19+.84*pow(facing,6.))*(.58+.68*cloud);
-}
+// SKY
 
 vec3 discharge(vec2 p);
 // The overview uses a compressed arc so the horizon and sky fit around the miniature.
@@ -2691,10 +2699,11 @@ void main(){
   c+=(jitter-.5)*.006;
   gl_FragColor=vec4(c,1.);
 }
-`,v=`uniform sampler2D viewMap, filmMap, frostMap;
+`,y=`uniform sampler2D viewMap, filmMap, frostMap;
 uniform highp sampler3D vaporMap;
 uniform vec2 resolution, frostWind;
-uniform float film, frost, flowTime, daylight, flash, blood;
+uniform float film, rainMist, frost, flowTime, daylight, flash, blood;
+uniform vec3 wash;
 varying vec2 vUv;
 
 // Fade the lower rim smoothly into the two side banks.
@@ -2713,13 +2722,16 @@ vec3 softView(vec2 uv,vec2 blur){
 
 vec3 rainGlass(vec3 base, vec3 silver, vec2 p, vec2 scale, float edge){
   float side=min(resolution.x,resolution.y);
-  float mist=texture(vaporMap,vec3(p*.94,flowTime*.015)).r;
-  float grain=texture(vaporMap,vec3(p*4.4,1.7)).r;
-  float wet=film*edge*(.5+.71*mist+.29*grain);
-  vec2 blur=scale*(.001+.005*wet);
-  vec3 soft=softView(vUv,blur);
-  vec3 color=mix(base,soft,min(.73,.61*wet));
-  color=mix(color,silver,wet*(.048+.14*mist*mist));
+  vec3 color=base;
+  if(rainMist>.005){
+    float mist=texture(vaporMap,vec3(p*.94,flowTime*.015)).r;
+    float grain=texture(vaporMap,vec3(p*4.4,1.7)).r;
+    float wet=rainMist*edge*(.5+.71*mist+.29*grain);
+    vec2 blur=scale*(.001+.005*wet);
+    vec3 soft=softView(vUv,blur);
+    color=mix(base,soft,min(.73,.61*wet));
+    color=mix(color,silver,wet*(.048+.14*mist*mist));
+  }
 
   vec3 water=texture2D(filmMap,vUv).rgb;
   float cover=max(water.g,water.b);
@@ -2745,6 +2757,75 @@ vec3 rainGlass(vec3 base, vec3 silver, vec2 p, vec2 scale, float edge){
     float ridge=smoothstep(.025,.38,n.y+.53*n.x);
     vec3 trace=mix(base,local,.80)*(.68+.42*n.y)+through*.19+silver*(.13+light)*ridge;
     color=mix(color,mix(trace,glass,bead),edge*cover*.83);
+  }
+  return color;
+}
+
+// Two sizes of trapped air peel off the lower lens and rise at different
+// speeds. The rim is shaded on one side and catches the sky on the other.
+vec3 airPearls(vec3 base, vec3 light, vec2 uv, float opacity){
+  vec2 cell=floor(uv);
+  vec3 r=fract(vec3(cell.xyx)*vec3(.1031,.1030,.0973));
+  r+=dot(r,r.yzx+33.33);
+  r=fract((r.xxy+r.yzz)*r.zyx);
+  float size=.039+.143*r.z*r.z;
+  vec2 q=(fract(uv)-.5-.53*(r.xy-.5))/size;
+  q.y*=1.+.16*r.x;
+  float d=length(q);
+  float aa=clamp(fwidth(d),.055,.67);
+  float cover=(1.-smoothstep(1.-aa,1.+aa,d))*opacity*smoothstep(.22,.68,r.y);
+  vec3 bubble=base*(.88-.42*smoothstep(.55,.97,d));
+  float glint=1.-smoothstep(.04,.34+aa,length(q-vec2(-.28,.59)));
+  float rim=smoothstep(.38,.89,d)*max(0.,q.y-.35*q.x);
+  float bounce=1.-smoothstep(.06,.26+aa,length(q-vec2(.27,-.71)));
+  return mix(base,bubble+light*(glint*.84+rim*.52+bounce*.28),cover);
+}
+
+// A moving meniscus along the two cheeks and the bottom. Work in short
+// sides so its thickness and the highlights survive a portrait viewport.
+vec3 lakeGlass(vec3 base, vec3 silver, vec2 p, vec2 scale, float edge){
+  bool dive=wash.x>0.;
+  float t=wash.y, phase=wash.z;
+  float power=abs(wash.x);
+  float rise=smoothstep(0.,.23,t);
+  float drain=smoothstep(.02,1.07,t);
+  float fade=dive ? 1.-smoothstep(.24,.82,t) : 1.-smoothstep(.36,1.14,t);
+  vec2 rim=vec2(min(vUv.x,1.-vUv.x),vUv.y)/scale;
+  float climb=dive ? rise : 1.-drain;
+  rim.x/=(1.-.79*smoothstep(.06,.28+.43*climb,vUv.y));
+  rim.y/=.61+.54*pow(abs(vUv.x*2.-1.),2.);
+  // Round the corners between the wall of water and its lower lip.
+  float join=max(0.,.20-abs(rim.x-rim.y));
+  float dist=min(rim.x,rim.y)-join*join/.8;
+  float travel=dive ? -.23*t : .21*t+.24*t*t;
+  vec2 flow=vec2(p.x,p.y+travel);
+  float wave=texture(vaporMap,vec3(flow*vec2(1.69,1.25),phase)).r-.5;
+  float threads=texture(vaporMap,vec3(flow*vec2(5.3,1.13),phase+.17)).r-.5;
+  float wrinkle=texture(vaporMap,vec3(flow*vec2(9.1,4.8),phase-.1)).r-.5;
+  // The sheet drains faster in thin spots, separating into tongues.
+  float reach=dive ? .015+.125*rise : .147-.19*drain;
+  float current=wave*.236+threads*.10+wrinkle*.019;
+  float spill=smoothstep(.012,.27,threads+.29*wave);
+  float lip=dist-power*(reach+current+spill*(dive ? .02 : .033+.057*drain));
+  float sheet=1.-smoothstep(-.028,.027,lip);
+  float ridge=1.-smoothstep(.0,.029,abs(lip));
+  vec2 grad=vec2(dFdx(lip),dFdy(lip))*min(resolution.x,resolution.y);
+  vec2 n=grad*inversesqrt(.22+dot(grad,grad));
+  vec2 offset=n*(.054*ridge-.013*sheet)+vec2(threads,wrinkle)*sheet*.083;
+  vec3 bent=texture2D(viewMap,vUv+scale*offset*power).rgb;
+  vec3 light=silver*vec3(.83,1.,1.06);
+  float shine=1.-smoothstep(.0,.006,abs(lip+.007));
+  float line=1.-smoothstep(.0,.011,abs(lip-.002));
+  float glare=smoothstep(.46,1.04,n.y*.72-n.x*.49+threads+.72*wrinkle);
+  vec3 liquid=bent*(vec3(.71,.88,.97)-.23*line)+light*(.092+.22*wave+.09*wrinkle);
+  liquid+=light*(.066*ridge+.37*shine)*(.11+glare+.32*spill);
+  float mask=(1.-smoothstep(-.006,.053,lip))*(.79+.21*spill);
+  vec3 color=mix(base,liquid,edge*fade*power*mask);
+  if(dive){
+    float air=edge*power*smoothstep(.02,.16,t)*(1.-smoothstep(.47,1.2,t));
+    vec2 b=p+vec2(.009*sin(p.y*33.+t*8.),-.32*t)+phase;
+    color=airPearls(color,light,b*12.7,air);
+    color=airPearls(color,light,(b+vec2(.13,.129*t))*27.4,air*.76);
   }
   return color;
 }
@@ -2803,10 +2884,11 @@ void main(){
     silver+=flash*vec3(.22,.29,.36);
     if(film>.005) color=rainGlass(color,silver,p,scale,edge);
     if(frost>.005) color=frostGlass(color,silver,p,scale,edge);
+    if(wash.x!=0.) color=lakeGlass(color,silver,p,scale,edge);
   }
   gl_FragColor=vec4(color,1.);
 }
-`,y=`uniform vec2 resolution;
+`,b=`uniform vec2 resolution;
 varying float opacity;
 #ifdef TRACE
   attribute vec4 segment, trace;
@@ -2844,7 +2926,7 @@ void main(){
   #endif
   gl_Position=vec4(uvScreen*2.-1.,0.,1.);
 }
-`,b=`// Accumulate a single water surface. R stores physical thickness in units
+`,x=`// Accumulate a single water surface. R stores physical thickness in units
 // of .016 short sides, G and B are antialiased bead and rivulet coverage.
 uniform vec2 resolution;
 varying float opacity;
@@ -2879,4 +2961,4 @@ void main(){
     gl_FragColor=vec4(h*radius*opacity/.016,mask*opacity,0.,1.);
   #endif
 }
-`;export{i as _,g as a,t as b,p as c,u as d,l as f,a as g,o as h,_ as i,f as l,s as m,y as n,h as o,c as p,v as r,m as s,b as t,d as u,r as v,e as x,n as y};
+`;export{e as S,a as _,_ as a,n as b,m as c,d,u as f,o as g,s as h,v as i,p as l,c as m,b as n,g as o,l as p,y as r,h as s,x as t,f as u,i as v,t as x,r as y};
