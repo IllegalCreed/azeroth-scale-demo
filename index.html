@@ -7,24 +7,25 @@
     <title>银松森林 · Azeroth Scale 技术演示</title>
     <meta
       name="description"
-      content="走进一片 50 × 50 米的腐败松林。追随日影，看双月升起，听林间鸟鸣与夜虫交替。"
+      content="走进一片 500 × 500 米的腐败松林。追随日影，看双月升起，听林间鸟鸣与夜虫交替。"
     />
     <meta property="og:title" content="银松森林 · Azeroth Scale 技术演示" />
     <meta
       property="og:description"
-      content="浏览器实时渲染的 50 × 50 米针叶林。按 V 切换林中与全景，按 P 查看帧率。"
+      content="浏览器实时渲染的 500 × 500 米针叶林。按 V 切换林中与全景，按 P 查看帧率。"
     />
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-CfNLoz2Z.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-core-CGvIUUjv.js">
-    <link rel="modulepreload" crossorigin href="./assets/three-webgl-Ca14JJm1.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-u2b0Ng-5.css">
+    <script type="module" crossorigin src="./assets/index-DleY6kMR.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-core-B1aDNLJ_.js">
+    <link rel="modulepreload" crossorigin href="./assets/shaders-Chtnt4Ct.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-webgl-Cn_QNyK8.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BA0XYz_B.css">
   </head>
   <body>
     <canvas
       id="scene"
       tabindex="0"
-      aria-label="50 米见方的腐败松林，拖动环顾，WASD 行走，空格跳跃，V 切换视角"
+      aria-label="500 米见方的腐败松林，拖动环顾，WASD 行走，空格跳跃或上浮，X 下潜，F 快速移动，N 小地图，V 切换视角"
     ></canvas>
     <div id="hud" hidden>
       <div class="zone">
@@ -42,8 +43,27 @@
         </svg>
         <div>
           <h1>银松森林</h1>
-          <div class="scale">50 × 50 m</div>
+          <div class="scale">500 × 500 m</div>
         </div>
+      </div>
+      <div id="landmarks" role="group" aria-label="选择林地落点"></div>
+      <div id="travel">
+        <button type="button" id="travel-toggle" aria-expanded="false" aria-controls="travel-panel"
+          aria-label="快速移动" aria-keyshortcuts="F" title="快速移动 (F)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" opacity=".78" />
+            <path d="M12 0v4m0 16v4M0 12h4m16 0h4M6.7 17.3l3-7.6 7.6-3-3 7.6z"/>
+            <path d="M9.7 9.7l7.6-3-3 7.6z" fill="currentColor"/>
+          </svg>
+          快速移动<kbd aria-hidden="true">F</kbd><span class="arrow" aria-hidden="true">⌄</span>
+        </button>
+        <section id="travel-panel" aria-label="快速移动目的地" hidden>
+          <div class="travel-heading"><span id="travel-heading"></span><span>方位 · 直线距离</span></div>
+          <div id="destinations"></div>
+          <button type="button" id="travel-return" hidden>
+            <span aria-hidden="true">↩</span>返回出发点<span class="travel-distance"></span>
+          </button>
+        </section>
       </div>
       <div class="toolbar">
         <div class="toggles">
@@ -175,6 +195,12 @@
           <label>音乐<input id="music" type="range" min="0" max="100" /></label>
         </div>
       </section>
+      <button type="button" id="minimap" aria-expanded="true" aria-controls="map-disc"
+        aria-keyshortcuts="N" title="收起小地图 (N)">
+        <span id="map-disc" aria-hidden="true"><canvas width="320" height="320"></canvas><b>北</b></span>
+        <strong>银松森林</strong>
+        <small aria-label="朝向和已探索面积"></small>
+      </button>
       <div id="guide"></div>
       <output id="stats" hidden></output>
       <div id="stick"><i></i></div>
