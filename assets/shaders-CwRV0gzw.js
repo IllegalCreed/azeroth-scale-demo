@@ -1,4 +1,83 @@
-var e=`// Project in metres on each wall. Stains continue through the timber
+var e=`#include <skinning_pars_vertex>
+uniform float time;
+uniform vec2 cloakRange;
+uniform vec3 cloth;
+varying vec3 pigment;
+varying vec3 world;
+varying vec3 normalW;
+void main(){
+  vec3 transformed = position;
+  vec3 objectNormal = normal;
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <skinning_vertex>
+  // Bend the hanging fabric about its upper seam. Leave the collar, clasp
+  // and armoured shoulders entirely on their authored skinning weights.
+  if (float(gl_VertexID) >= cloakRange.x && float(gl_VertexID) < cloakRange.y && position.y < 1.34) {
+    float lengthwise = 1.34-position.y;
+    float flex = smoothstep(0.,.64,lengthwise);
+    float wave = sin(time*6.9-8.*lengthwise+9.*position.x);
+    float a = max(0.,cloth.x+cloth.z*wave)*flex;
+    float c=cos(a), s=sin(a);
+    mat2 bend = mat2(c,s,-s,c);
+    vec2 rest = vec2(-lengthwise, position.z+.18);
+    transformed.yz += bend*rest-rest;
+    objectNormal.yz = bend*objectNormal.yz;
+    transformed.x += flex*(cloth.y+.35*cloth.z*sin(time*4.1-lengthwise*6.));
+  }
+  world = (modelMatrix * vec4(transformed,1.)).xyz;
+  normalW = normalize(mat3(modelMatrix)*objectNormal);
+  // The landscape writes display-space colours into its offscreen target.
+  pigment = pow(max(vec3(0.),color.rgb),vec3(.45455));
+  gl_Position = projectionMatrix * viewMatrix * vec4(world,1.);
+}
+`,t=`uniform float daylight, twilight, blood, beam, cloudCover, wetness, flash, texel;
+uniform vec3 sunlight, sunDir, camp;
+uniform float heat, enclosure, lakeY, inLake, finish;
+uniform highp sampler2D lightDepth;
+uniform mat4 sunVP;
+uniform vec4 firelight;
+varying vec3 pigment;
+varying vec3 world;
+varying vec3 normalW;
+
+float canopy(vec3 normal){
+  vec3 p=(sunVP*vec4(world,1.)).xyz*.5+.5;
+  if(enclosure>.98||any(greaterThan(abs(p.xy-.5),vec2(.498))))return 0.;
+  p.z-=.0002+.0003*(1.-abs(dot(sunlight,normal)));
+  vec2 f=fract(p.xy/texel-.5);
+  vec2 uv=p.xy-texel*f;
+  float a=step(p.z,texture2D(lightDepth,uv).r);
+  float b=step(p.z,texture2D(lightDepth,uv+vec2(texel,0.)).r);
+  float c=step(p.z,texture2D(lightDepth,uv+vec2(0.,texel)).r);
+  float d=step(p.z,texture2D(lightDepth,uv+vec2(texel)).r);
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+}
+void main(){
+  vec3 n=normalize(normalW), eye=normalize(cameraPosition-world);
+  float top=.5+.5*n.y;
+  float rim=pow(1.-max(0.,dot(n,eye)),3.);
+  vec3 night=mix(vec3(.34,.50,.74),vec3(.72,.34,.41),blood);
+  vec3 color=mix(night,vec3(.98,1.,.98),daylight);
+  color=mix(color,vec3(1.,.71,.50),.75*twilight);
+  color*=mix(vec3(1.),vec3(.81,.89,1.),cloudCover);
+  color=mix(color,vec3(.34,.42,.51),enclosure);
+  float sun=canopy(n)*beam*(1.-enclosure);
+  vec3 direct=mix(mix(vec3(.46,.69,1.),vec3(1.,.34,.22),blood),vec3(1.07,1.,.79),daylight);
+  direct=mix(direct,vec3(1.23,.67,.34),twilight);
+  vec3 lit=color*(.49+.41*top+.095*max(0.,dot(n,eye)))+direct*sun*(.075+.50*max(0.,dot(n,sunlight)));
+  vec3 warm=firelight.xyz-world;
+  float dist=dot(warm,warm);
+  lit+=vec3(1.,.62,.31)*firelight.w*(.23+.82*max(0.,dot(n,normalize(warm))))/(1.+dist*.53);
+  lit+=vec3(.74,.85,1.)*flash*(.16+.59*top)*(1.-enclosure);
+  float sparkle=pow(max(0.,dot(n,normalize(eye+sunlight))),mix(17.,48.,finish));
+  vec3 c=pigment*lit*(1.-.10*wetness)+(.052+.20*finish+.072*wetness)*rim*color;
+  c+=direct*(.05+.39*finish+.08*wetness)*sparkle*sun;
+  float submerged=inLake*smoothstep(-.03,.23,lakeY-world.y);
+  c=mix(c,c*vec3(.5,.86,.96)+vec3(.01,.05,.06),submerged);
+  gl_FragColor=vec4(c,1.);
+}
+`,n=`// Project in metres on each wall. Stains continue through the timber
 // bays, but the brick courses underneath the render remain horizontal.
 #ifdef DETAIL
 vec3 oldLime(vec3 lime, vec3 n, vec3 p) {
@@ -139,7 +218,7 @@ vec3 wornSurface(vec3 base, vec3 n){
   return mix(base,vec3(.196,.192,.097),.217*mould);
 }
 #endif
-`,t=`// Rigid roofs must stop even the share that drips through porous tree crowns.
+`,r=`// Rigid roofs must stop even the share that drips through porous tree crowns.
 // Test world positions after wind drift, so outdoor flakes remain visible
 // through a window while the observer stands inside.
 uniform vec3 farmOrigin, barnOrigin, cryptOrigin;
@@ -164,7 +243,7 @@ bool underRoof(vec3 pos){
   if(abs(tomb.x)<2. && tomb.z< -6. && tomb.z> -10.5)return tomb.y<3.28+.55*tomb.z;
   return tomb.x> -14. && tomb.x<15.3 && tomb.z<= -10.5 && tomb.z> -30.5 && tomb.y< -2.38;
 }
-`,n=`// The skyline is shared between the background and its broken reflection.
+`,i=`// The skyline is shared between the background and its broken reflection.
 // Only the two far silhouettes are sampled, without another scene render.
 float hillSeed(float x) {
   float a=fract(x*.1031);
@@ -206,7 +285,7 @@ vec3 farBank(vec3 skyColour, vec3 eyePoint, vec3 ray, float amount){
   }
   return horizon;
 }
-`,r=`// Grain follows a fixed bedding plane through the ridge, including the
+`,a=`// Grain follows a fixed bedding plane through the ridge, including the
 // underside of the vault. Blend three projections on steep and tilted faces.
 vec3 shale(vec3 stone,vec3 n,bool exterior) {
   vec3 p=vRest;
@@ -375,7 +454,7 @@ vec3 cavernLight() {
   return result;
 }
 #endif
-`,i=`// Shared by the open sky and the ray reflected in the lake. windTravel
+`,o=`// Shared by the open sky and the ray reflected in the lake. windTravel
 // comes from the same wind field so cloud cover and drift stay in phase.
 uniform vec3 sunDir, moonDir, childDir, strikeDir;
 uniform float daylight, twilight, blood, cloudCover, rainfall, flash, time;
@@ -480,7 +559,7 @@ vec3 sky(vec3 ray) {
   float facing=max(0.,dot(ray,strikeDir));
   return c+flash*vec3(.65,.79,1.)*(.19+.84*pow(facing,6.))*(.58+.68*cloud);
 }
-`,a=`// Display-space water, matching the forest's hand-painted material pass.
+`,s=`// Display-space water, matching the forest's hand-painted material pass.
 uniform sampler2D behind,mirrorMap;
 uniform highp sampler2D behindDepth;
 uniform mat4 mirrorVP;
@@ -694,7 +773,7 @@ void main(){
   float alpha=1.-direct;
   gl_FragColor=vec4(color/alpha,alpha);
 }
-`,o=`// U follows the rim in metres. V measures depth from the local surface.
+`,c=`// U follows the rim in metres. V measures depth from the local surface.
 // Bedding and fractures are anchored to world elevation, well below the sod.
 uniform sampler2D albedo;
 uniform float daylight, twilight, blood, cloudCover;
@@ -870,7 +949,7 @@ void main() {
   #endif
   gl_FragColor=vec4(color*fill*(.96+.11*vNormal.x),1.);
 }
-`,s=`// Shared by the floor, drop impacts and ground spray. The atlas stores
+`,l=`// Shared by the floor, drop impacts and ground spray. The atlas stores
 // terrain height (RG), overhead sky (B) and spill depth up to 8 cm (A).
 uniform highp sampler2D impactMap;
 uniform sampler2D exposureMap;
@@ -892,7 +971,7 @@ float waterDepth(vec4 groundSample){
   float deficit=1.-fill;
   return .08*(groundSample.a-.018-deficit*deficit*deficit);
 }
-`,c=`attribute vec3 landing;
+`,u=`attribute vec3 landing;
 uniform sampler2D roofDepth;
 uniform mat4 roofVP;
 uniform float rainTime, depthScale, rainfall, mistStrength, downpour, gust;
@@ -1010,7 +1089,7 @@ void main() {
     gl_Position=projectionMatrix*view;
   }
 }
-`,l=`uniform sampler2D windMap;
+`,d=`uniform sampler2D windMap;
 uniform vec2 windVector, windTravel;
 uniform vec2 rainLean, parcelMotion;
 
@@ -1025,7 +1104,7 @@ vec4 rainParcel(vec2 contact,float height) {
 float rainBand(vec4 parcel){
   return smoothstep(.05,.96,parcel.b);
 }
-`,u=`uniform sampler2D eyeDepth;
+`,f=`uniform sampler2D eyeDepth;
 uniform vec2 resolution;
 uniform float blood, twilight, daylight, flash;
 varying vec2 vUv;
@@ -1062,7 +1141,7 @@ void main(){
   color+=vec3(.56,.71,.92)*flash;
   gl_FragColor=vec4(color,shape*alpha);
 }
-`,d=`uniform sampler2D roofDepth;
+`,p=`uniform sampler2D roofDepth;
 uniform mat4 roofVP;
 uniform float depthScale;
 uniform float roofSpan;
@@ -1081,7 +1160,7 @@ void main(){
   }
   gl_FragColor=vec4(0.,0.,.15+.85*openSky/21.,1.);
 }
-`,f=`attribute vec2 seed;
+`,m=`attribute vec2 seed;
 uniform vec2 resolution;
 uniform float flight, snowfall, mistStrength, gust;
 uniform bool section;
@@ -1151,7 +1230,7 @@ void main() {
   flake=vec4(alpha,blur,spin,nearBlur);
   gl_Position=projectionMatrix*view;
 }
-`,p=`uniform sampler2D eyeDepth;
+`,h=`uniform sampler2D eyeDepth;
 uniform vec2 resolution;
 uniform float daylight, twilight, blood;
 varying vec4 flake;
@@ -1176,7 +1255,7 @@ void main() {
   light=mix(light,vec3(1.,.8,.69),twilight*.64);
   gl_FragColor=vec4(light,min(.94,shape*flake.x));
 }
-`,m=`uniform float groundSnow, branchSnow;
+`,g=`uniform float groundSnow, branchSnow;
 
 // The vertical canopy atlas is independent of the current wind bearing.
 // Use the same relief for the ground, the rim of the plot and flake contact.
@@ -1189,7 +1268,7 @@ float snowHeight(vec2 xz, float gap) {
   float drift=texture2D(windMap,xz/11.).r;
   return .105*groundSnow*groundSnow*(.34+.66*openness)*(.68+.57*drift);
 }
-`,h=`attribute vec4 tint;
+`,_=`attribute vec4 tint;
 uniform float time, gust;
 uniform bool baking;
 varying vec2 vUv;
@@ -1210,6 +1289,54 @@ varying vec3 vRest;
   attribute vec3 recess;
   varying vec3 vRecess;
   varying float vCorruption;
+#endif
+
+#if defined(GRASS) || (defined(NEEDLES) && !defined(BOUGH))
+uniform vec4 brush;
+uniform vec3 brushTail;
+
+// Sweep a short capsule along the player's path. Use the same point on the
+// blade for all of its vertices, so the blade folds without sliding its root.
+void partLeaves(inout vec3 p, vec3 rest) {
+  vec2 path=brushTail.xz-brush.xz;
+  vec2 d=rest.xz-brush.xz;
+  if(brush.w<=0. || tint.w==0. || dot(d,d)>12.)return;
+  #ifdef GRASS
+    bool blade=tint.w>0. && uv.y>=-14.5;
+    vec2 arm=blade?uv:vec2(0.);
+    d-=arm;
+  #endif
+  float t=clamp(dot(d,path)/(dot(path,path)+.003),0.,1.);
+  vec2 side=d-t*path;
+  float range=dot(side,side);
+  if(range>.39)return;
+  float above=rest.y-mix(brush.y,brushTail.y,t);
+  float reach=smoothstep(-.13,.12,above)*(1.-smoothstep(.85,1.63,above));
+  float load=reach*(1.-smoothstep(.017,.39,range))*(1.-.82*t*t);
+  // Deflect to the sides, with a little forward drag near the centre.
+  vec2 dir=side-.14*path;
+  dir*=inversesqrt(.003+dot(dir,dir));
+  #ifdef GRASS
+    if(blade){
+      vec2 offset=arm+p.xz-rest.xz;
+      float h=max(.0,tint.w+p.y-rest.y);
+      float along=dot(dir,offset);
+      float a=load*1.09;
+      float c=cos(a),s=sin(a);
+      p.xz+=dir*(h*s+along*(c-1.));
+      p.y+=max(-h*.93,h*(c-1.)-along*s);
+      float nx=dot(vNormal.xz,dir);
+      vNormal.xz+=dir*(nx*(c-1.)+vNormal.y*s);
+      vNormal.y=vNormal.y*c-nx*s;
+    }else{
+      p.xz+=dir*load*min(.18,abs(tint.w)*.57);
+    }
+  #else
+    // Fern textures use UV along the frond, with a fixed stem at v=0.
+    p.xz+=dir*load*tint.w*.73;
+    p.y-=load*min(max(.0,above),tint.w*1.05);
+  #endif
+}
 #endif
 
 void main() {
@@ -1335,6 +1462,9 @@ void main() {
       #endif
     #endif
   }
+  #if defined(GRASS) || (defined(NEEDLES) && !defined(BOUGH))
+    if(!baking)partLeaves(p,vRest);
+  #endif
   vWorld = p;
   vUv = uv;
   #if defined(USE_INSTANCING) && defined(LAKESHORE) && defined(GRASS)
@@ -1346,12 +1476,13 @@ void main() {
   #endif
   gl_Position = projectionMatrix * viewMatrix * vec4(p,1.);
 }
-`,g=`uniform sampler2D albedo;
+`,v=`uniform sampler2D albedo;
 uniform sampler2D silverMap;
 uniform sampler2D detailMap;
 uniform sampler2D lightDepth;
 uniform mat4 sunVP;
 uniform vec3 sunlight;
+uniform vec4 actorFeet;
 uniform float daylight;
 uniform float decay;
 uniform vec3 camp;
@@ -1374,9 +1505,52 @@ uniform bool section;
 uniform float texel, lod;
 varying vec2 vUv;
 varying vec3 vWorld;
+// Project a soft, moving contact shadow onto the actual terrain, stairs
+// and paving. It fades as the player leaves the ground during a jump.
+float footShade(){
+  vec3 d=vWorld-actorFeet.xyz;
+  if(actorFeet.w<=0.||dot(d,d)>1.65)return 1.;
+  float height=abs(d.y);
+  return 1.-.57*actorFeet.w*exp(-dot(d.xz,d.xz)*6.6-height*2.8);
+}
 varying vec3 vNormal;
 varying vec3 vTint;
 varying vec3 vRest;
+#ifdef TRACKS
+uniform vec4 footprints[TRACKS];
+uniform vec4 trackBounds;
+uniform vec4 impacts[KICKS], impulses[KICKS];
+
+// A rounded toe, a narrow instep and a separate heel. The deep wall and
+// uneven rolled edge pick up the local light from opposite directions.
+// Read in metres on the surface itself, including the gaps between pavers.
+vec2 bootPrint(vec2 p){
+  if(any(lessThan(p,trackBounds.xy)) || any(greaterThan(p,trackBounds.zw)))return vec2(0.);
+  vec2 result=vec2(0.);
+  float aa=clamp(.0017*distance(cameraPosition,vWorld),.003,.035);
+  for(int i=0;i<TRACKS;i++){
+    vec4 stamp=footprints[i];
+    vec2 d=p-stamp.xy;
+    if(dot(d,d)>.045 || dot(stamp.zw,stamp.zw)<.0004)continue;
+    float weight=length(stamp.zw);
+    vec2 ahead=stamp.zw/weight;
+    vec2 q=vec2(dot(d,vec2(ahead.y,-ahead.x)),dot(d,ahead));
+    float grit=textureLod(windMap,p*3.89,0.).b-.5;
+    float toe=length(vec2(q.x,max(0.,abs(q.y-.058)-.037)))-.071;
+    float heel=length(vec2(q.x,max(0.,abs(q.y+.098)-.013)))-.059;
+    float cut=min(toe,heel)+.041*grit;
+    float instep=length(q*vec2(1.,.65))-.056+.026*grit;
+    float tread=1.-smoothstep(.0,.008+aa,abs(fract((q.y+.3*abs(q.x))/.046)-.5)*.046);
+    float press=1.-smoothstep(-.021-aa,.009+aa,cut);
+    press=max(press,.43*(1.-smoothstep(-.012,.013+aa,instep)));
+    press*=.91-.18*tread+.23*grit;
+    float edge=1.-smoothstep(.0,.025+aa,abs(min(cut,instep)-.006));
+    float light=dot(d,sunlight.xz)*9.;
+    result=max(result,weight*vec2(press,edge*(.49+.45*light)));
+  }
+  return result;
+}
+#endif
 
 #ifdef CRAFT
 varying float vCraft;
@@ -1468,6 +1642,11 @@ vec3 settledSnow(vec3 base, vec3 n, vec3 fill, vec3 direct, float key, float lit
   vec3 diffuse=vec3(.81,.84,.90)*fill;
   diffuse+=direct*key*(.085+.38*lit)*(.51+.49*max(0.,dot(n,sunlight)));
   diffuse+=vec3(.44,.55,.68)*flash;
+  #ifdef TRACKS
+    vec2 dent=bootPrint(vRest.xz);
+    shade*=1.-.31*dent.x+.23*dent.y;
+    mask*=1.-.103*dent.x;
+  #endif
   return mix(base,shade*crystal*diffuse,mask*.94);
 }
 
@@ -1531,6 +1710,15 @@ vec3 standingWater(vec3 under,vec3 eye,vec3 light,vec3 grain,float ruts){
     float t=time*1.54;
     waves=wave(vWorld.xz*1.59,t)+wave(vec2(vWorld.z,-vWorld.x)*2.03+3.4,t*1.17).yx*vec2(-1.,1.);
     waves*=rainfall*exposureAt(vWorld.xz);
+  }
+  // A boot displaces only the rainwater actually pooled at the surface.
+  for(int i=0;i<KICKS;i++){
+    float age=impacts[i].w;
+    if(age>.81)continue;
+    vec2 d=vWorld.xz-impacts[i].xz;
+    float r=length(d), front=r-(.077+age*.86);
+    float strength=impulses[i].z*exp(-15.*abs(front))*(1.-smoothstep(.12,.81,age));
+    waves+=1.68*strength*d/max(.01,r)*cos(57.*front);
   }
   vec3 waterNormal=normalize(vec3(waves.x*.13,1.,waves.y*.13));
   vec3 ray=reflect(-eye,waterNormal);
@@ -1664,7 +1852,7 @@ void main(){
     // The exposed rock receives the same directional light, shadows,
     // ambient fill and snow as the land. Only the recess uses cave light.
     if(vUv.x>=0. && vUv.x<4.5) {
-      gl_FragColor=vec4(cavernLight(),1.);
+      gl_FragColor=vec4(cavernLight()*footShade(),1.);
       return;
     }
   #endif
@@ -1772,7 +1960,7 @@ void main(){
     float altar=length(room.xz);
     lit+=vec3(.203,.252,.319)*exp(-.45*altar);
     vec3 colour=lit*pigment+vec3(.113,.073,.045)*shine*marble;
-    gl_FragColor=vec4(colour,1.);
+    gl_FragColor=vec4(colour*footShade(),1.);
     return;
   #endif
   #ifdef CAVE
@@ -2012,16 +2200,19 @@ void main(){
     } else {
       detail = texture2D(detailMap,vWorld.xz*.82+vWorld.y*vec2(.49,.67)).g;
     }
+    // Cap, gills and stem lose their warm bounce together as the host wood decays.
+    bool fungus = vUv.x >= 0. && abs(vUv.y + 4.) < .01;
     bool amber = vUv.x >= 0. && vUv.y >= 0. && pigment.r > 1.14*pigment.b && pigment.r > pigment.g;
-    pigment *= (amber ? .83 : .57) + (amber ? .69 : 1.37)*detail;
+    float warmth = fungus ? vUv.x : (amber ? 1. : 0.);
+    pigment *= mix(.57 + 1.37*detail, .83 + .69*detail, warmth);
     if(vUv.x < -1.001){
       float above=vRest.y-groundHeight(groundAt(vRest.xz));
       float contact=.61+.39*smoothstep(-.035,.23,above);
       pigment=mix(pigment,outcrop(n,contact),-1.-vUv.x);
     }
-    if(amber) {
-      pigment *= vec3(1.14,.94,.81);
-      ambience += vec3(.27,.11,.04)*smoothstep(.12,.82,pigment.r);
+    if(warmth > 0.) {
+      pigment *= mix(vec3(1.),vec3(1.14,.94,.81),warmth);
+      ambience += vec3(.27,.11,.04)*smoothstep(.12,.82,pigment.r)*warmth;
     }
   #endif
   #ifdef GRASS
@@ -2086,6 +2277,13 @@ void main(){
   float stormLight=.25+.97*max(0.,dot(n,strikeDir))+.19*up;
   diffuse+=vec3(.68,.81,1.)*stormLight*flash;
   vec3 c = pigment * diffuse + vec3(.051,.083,.108)*rim*(.24+sunMask*beam)*fill;
+  #ifdef TRACKS
+    if(groundSnow<=.16 && snowNormal.y>.58){
+      vec2 dent=bootPrint(vRest.xz);
+      c*=1.-.58*dent.x;
+      c+=fill*vec3(.066,.098,.129)*(dent.y*.47+dent.x*(.12+.76*rim));
+    }
+  #endif
   #ifdef FLAGSTONE
     c+=fill*wetness*(.026+.12*rim)*up;
   #endif
@@ -2250,9 +2448,12 @@ void main(){
   #elif defined(CAVE)
     if(vUv.x<0. && vUv.x>-.999)c=mix(cavernLight(),c,smoothstep(.0,.95,-vUv.x));
   #endif
+  #if defined(FLOOR) || defined(CRAFT) || defined(FLAGSTONE) || defined(DETAIL) || defined(CAVE)
+    c*=footShade();
+  #endif
   gl_FragColor = vec4(c,1.);
 }
-`,_=`// Signed distances to the two centrelines and local pine dieback.
+`,y=`// Signed distances to the two centrelines and local pine dieback.
 varying vec4 vRoute;
 varying float vTrail;
 uniform float forkX;
@@ -2365,9 +2566,12 @@ vec3 groundCover(vec3 base, inout vec3 normal, out float ruts) {
   ruts=.044*pool*(rut+.48*hollow*(1.-paving)*smoothstep(.07,.36,rough.b))*clearing*smoothstep(.94,.992,normal.y);
   return mix(base,road,clearing);
 }
-`,v=`#define TOMBLIGHTS CRYPT_COUNT
+`,b=`#define TOMBLIGHTS CRYPT_COUNT
 uniform vec4 cryptLights[TOMBLIGHTS];
 uniform sampler2D imageMap;
+uniform sampler2D portraitMap;
+uniform highp sampler2D portraitDepth;
+uniform float portraitMix;
 uniform highp sampler3D vaporMap;
 uniform float strikeSeed;
 uniform vec3 mouth;
@@ -2688,6 +2892,11 @@ void main(){
       c+=vec3(.731,.332,.061)*glow*(1.-.38*daylight);
     }
   }
+  // Fade only the closest visible surface of the dressed character.
+  // The scene behind it retains its own depth, sky, fog and lighting.
+  if (portraitMix > 0. && texture2D(portraitDepth,vUv).r < z) {
+    c=mix(c,texture2D(portraitMap,vUv).rgb,portraitMix);
+  }
   // Soft highlight roll-off in display space. Keep the visible solar and lunar discs.
   if(z<.999999) {
     float peak=max(c.r,max(c.g,c.b));
@@ -2699,7 +2908,7 @@ void main(){
   c+=(jitter-.5)*.006;
   gl_FragColor=vec4(c,1.);
 }
-`,y=`uniform sampler2D viewMap, filmMap, frostMap;
+`,x=`uniform sampler2D viewMap, filmMap, frostMap;
 uniform highp sampler3D vaporMap;
 uniform vec2 resolution, frostWind;
 uniform float film, rainMist, frost, flowTime, daylight, flash, blood;
@@ -2888,7 +3097,7 @@ void main(){
   }
   gl_FragColor=vec4(color,1.);
 }
-`,b=`uniform vec2 resolution;
+`,S=`uniform vec2 resolution;
 varying float opacity;
 #ifdef TRACE
   attribute vec4 segment, trace;
@@ -2926,7 +3135,7 @@ void main(){
   #endif
   gl_Position=vec4(uvScreen*2.-1.,0.,1.);
 }
-`,x=`// Accumulate a single water surface. R stores physical thickness in units
+`,C=`// Accumulate a single water surface. R stores physical thickness in units
 // of .016 short sides, G and B are antialiased bead and rivulet coverage.
 uniform vec2 resolution;
 varying float opacity;
@@ -2961,4 +3170,4 @@ void main(){
     gl_FragColor=vec4(h*radius*opacity/.016,mask*opacity,0.,1.);
   #endif
 }
-`;export{e as S,a as _,_ as a,n as b,m as c,d,u as f,o as g,s as h,v as i,p as l,c as m,b as n,g as o,l as p,y as r,h as s,x as t,f as u,i as v,t as x,r as y};
+`;export{t as C,n as S,s as _,y as a,i as b,g as c,p as d,f,c as g,l as h,b as i,h as l,u as m,S as n,v as o,d as p,x as r,_ as s,C as t,m as u,o as v,e as w,r as x,a as y};
