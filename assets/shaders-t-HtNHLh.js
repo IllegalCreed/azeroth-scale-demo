@@ -1342,6 +1342,10 @@ void partLeaves(inout vec3 p, vec3 rest) {
 void main() {
   vec3 p = position;
   vNormal = normal;
+  #ifdef MOVABLE
+    p = (modelMatrix * vec4(p,1.)).xyz;
+    vNormal = mat3(modelMatrix) * normal;
+  #endif
   #ifdef USE_INSTANCING
     p = (instanceMatrix * vec4(p, 1.)).xyz;
     mat3 basis = mat3(instanceMatrix);
@@ -1554,6 +1558,9 @@ vec2 bootPrint(vec2 p){
 
 #ifdef CRAFT
 varying float vCraft;
+#ifdef MOVABLE
+uniform float propFocus;
+#endif
 
 // Metre-scale coordinates in the plane of the cut. The pith sits off
 // centre. Close rings blend together once smaller than a pixel.
@@ -2450,6 +2457,11 @@ void main(){
   #endif
   #if defined(FLOOR) || defined(CRAFT) || defined(FLAGSTONE) || defined(DETAIL) || defined(CAVE)
     c*=footShade();
+  #endif
+  #ifdef MOVABLE
+    // Grazing edges catch the light. Keep the wood grain and metal legible in shadow.
+    float edgeLight=pow(1.-clamp(abs(dot(n,eye)),0.,1.),2.);
+    c+=vec3(1.,.69,.29)*propFocus*(.072+.29*edgeLight+.058*vTint.r);
   #endif
   gl_FragColor = vec4(c,1.);
 }
