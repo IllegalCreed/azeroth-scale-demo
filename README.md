@@ -29,13 +29,13 @@ The terrain, buildings, plants and wildlife are modelled procedurally in an orig
 
 ## Choose your language
 
-Use the globe next to **Fast travel** to switch between English, Simplified Chinese and Traditional Chinese without leaving the scene. The game remembers your choice on this device. A link with `?lang=en`, `?lang=zh-CN` or `?lang=zh-TW` takes priority over saved preferences and browser settings.
+Open **Main menu** on the minimap or press `Esc` while exploring. In **Settings → General**, choose English, Simplified Chinese or Traditional Chinese. The game remembers your choice on this device. A link with `?lang=en`, `?lang=zh-CN` or `?lang=zh-TW` takes priority over saved preferences and browser settings.
 
 ## Your first walk
 
 Move with `WASD` and drag to look around. Click the minimap or press `V` to see the whole forest. Click the minimap again or press `Esc` to return to your character. To travel elsewhere, choose a place name or double-click the ground on the map. Press `R` while exploring to return to the entrance.
 
-For a shortcut, press `F` and then the destination key shown below. You can also open **Fast travel** in the upper left.
+Choose **Fast travel** in the upper left of the map. Pressing `F` opens the map and destination list together. Then press the destination key shown below.
 
 <table>
   <tr>
@@ -111,7 +111,7 @@ Choose **Go back** to return to your previous location. With the menu closed, `G
 
 ## Watch the old road disappear under snow
 
-Press `F`, then `7`. Open the weather panel with `T` and choose **Snow**. Snow catches on the branches and gradually fills the gaps between the paving stones. Turn the wind compass and watch the snowflakes change course with the trees.
+Press `F`, then `7`. Press `T` to open the debug menu and choose **Weather → Snow**. Snow catches on the branches and gradually fills the gaps between the paving stones. Turn the wind compass and watch the snowflakes change course with the trees.
 
 | Clear | After snowfall |
 | --- | --- |
@@ -126,12 +126,12 @@ A day lasts **eight minutes** by default. Turn on sound to hear the last birds g
 | --- | --- |
 | Walk and jump | `W/S` move forward or back, `A/D` or `Q/E` strafe, `←/→` turn and `Space` jumps. Hold `Shift` to walk in third person or run in first person. |
 | Swim | Look down and swim forward or hold `X` to dive. Release movement keys to hold depth. Hold `Space` to surface. |
-| Change view | Scroll or press `C` to switch perspectives. `1` selects first person and `3` selects third person. In Overview, drag to orbit, right-drag to pan, scroll to zoom and use `[` and `]` to inspect buried objects. |
-| Training | [Start at the dummy](https://illegalcreed.github.io/azeroth-scale-demo/?training&lang=en). Left-click or press `Tab` to target it. Face it at close range and right-click it or press the sword button (`Z`) to attack. Press `K` for character stats. |
-| Time | Press `T` or click the clock. Pause, scrub, change speed or jump to sunrise, noon, sunset or the twin moons. |
-| Weather | Choose clear skies, overcast, fog, rain or snow. Adjust intensity with the sliders. Auto weather follows the day cycle. Select snow manually. |
-| Wind and lens | Set the direction the wind blows towards. Toggle droplets, frost and underwater lens effects. Overview stays clear. |
-| Audio | `M` toggles sound, off by default. Adjust music and ambience separately. |
+| Change view | Scroll or press `C` to switch perspectives. In Overview, drag to orbit, right-drag to pan, scroll to zoom and use `[` and `]` to inspect buried objects. |
+| Training | [Start at the dummy](https://illegalcreed.github.io/azeroth-scale-demo/?training&lang=en). Left-click or press `Tab` to target it. Face it at close range and right-click it or press `1` for auto-attack. The warrior’s starting abilities use `1` through `6`. Press `K` for character stats. |
+| Time | Press `T` or click the minimap clock to open **Debug menu → Time**. Pause, scrub, change speed or jump to sunrise, noon, sunset or the twin moons. |
+| Weather | Weather varies by default. Most showers stay light, and snow is rare. In **Debug menu → Weather**, set a preset or adjust the sliders. Choose **Random** to resume or **Daily cycle** to repeat the same weather each day. |
+| Wind and lens | Set the direction the wind blows towards. In **Settings**, toggle droplets, frost and underwater lens effects. Overview stays clear. |
+| Audio | `M` toggles sound, off by default. Adjust music and ambience separately in **Settings → Sound**. |
 | Interface | Click the minimap or press `V` to toggle Overview. `H` hides the interface and `P` shows frame rate, resolution, coordinates and tile statistics. |
 | Touch | Move with the left stick, drag on the right, tap Jump or hold Surface. Use two fingers to zoom and pan in Overview. |
 
