@@ -33,7 +33,7 @@ Use the globe next to **Fast travel** to switch between English, Simplified Chin
 
 ## Your first walk
 
-Move with `WASD` and drag to look around. Press `V` to see the whole forest, then select a place name or double-click the ground to drop in. Press `N` to fold the minimap and `R` to return to the entrance while walking.
+Move with `WASD` and drag to look around. Click the minimap or press `V` to see the whole forest. Click the minimap again or press `Esc` to return to your character. To travel elsewhere, choose a place name or double-click the ground on the map. Press `R` while exploring to return to the entrance.
 
 For a shortcut, press `F` and then the destination key shown below. You can also open **Fast travel** in the upper left.
 
@@ -124,14 +124,15 @@ A day lasts **eight minutes** by default. Turn on sound to hear the last birds g
 
 | Action | Controls |
 | --- | --- |
-| Walk and jump | `WASD` to move, `Shift` to run, `Space` to jump. Drag or use the arrow keys to look around. |
+| Walk and jump | `W/S` move forward or back, `A/D` or `Q/E` strafe, `←/→` turn and `Space` jumps. Hold `Shift` to walk in third person or run in first person. |
 | Swim | Look down and swim forward or hold `X` to dive. Release movement keys to hold depth. Hold `Space` to surface. |
-| Change view | `1` for Walk, `2` for Overview, `V` to switch. In Overview, drag to orbit, right-drag to pan, scroll to zoom and use `[` and `]` to inspect buried objects. |
+| Change view | Scroll or press `C` to switch perspectives. `1` selects first person and `3` selects third person. In Overview, drag to orbit, right-drag to pan, scroll to zoom and use `[` and `]` to inspect buried objects. |
+| Training | [Start at the dummy](https://illegalcreed.github.io/azeroth-scale-demo/?training&lang=en). Left-click or press `Tab` to target it. Face it at close range and right-click it or press the sword button (`Z`) to attack. Press `K` for character stats. |
 | Time | Press `T` or click the clock. Pause, scrub, change speed or jump to sunrise, noon, sunset or the twin moons. |
 | Weather | Choose clear skies, overcast, fog, rain or snow. Adjust intensity with the sliders. Auto weather follows the day cycle. Select snow manually. |
 | Wind and lens | Set the direction the wind blows towards. Toggle droplets, frost and underwater lens effects. Overview stays clear. |
 | Audio | `M` toggles sound, off by default. Adjust music and ambience separately. |
-| Interface | `N` toggles the minimap, `H` hides the interface and `P` shows frame rate, resolution, coordinates and tile statistics. |
+| Interface | Click the minimap or press `V` to toggle Overview. `H` hides the interface and `P` shows frame rate, resolution, coordinates and tile statistics. |
 | Touch | Move with the left stick, drag on the right, tap Jump or hold Surface. Use two fingers to zoom and pan in Overview. |
 
 </details>
