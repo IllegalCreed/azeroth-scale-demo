@@ -15,12 +15,13 @@
       content="浏览器实时渲染的 500 × 500 米针叶林。按 V 切换林中与全景，按 P 查看帧率。"
     />
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-YQoaf5ha.js"></script>
+    <script type="module" crossorigin src="./assets/index-DLJIJ0xs.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-core-CRX7BJru.js">
     <link rel="modulepreload" crossorigin href="./assets/three-webgl-AyNddoL1.js">
-    <link rel="modulepreload" crossorigin href="./assets/controls-l8mP-kqk.js">
+    <link rel="modulepreload" crossorigin href="./assets/controls-pkS-TUby.js">
+    <link rel="modulepreload" crossorigin href="./assets/motion-DNn4MfxJ.js">
     <link rel="modulepreload" crossorigin href="./assets/shaders-t-HtNHLh.js">
-    <link rel="stylesheet" crossorigin href="./assets/controls-DZ-L72dG.css">
+    <link rel="stylesheet" crossorigin href="./assets/controls-CGYPpqFu.css">
     <link rel="stylesheet" crossorigin href="./assets/index-346D1xDT.css">
   </head>
   <body>
@@ -107,6 +108,12 @@
           </svg>
           操作说明
         </button>
+        <button id="menu-gallery" type="button" aria-controls="gallery">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10L3 7m9 5 9-5m-9 5v10M7.5 4.5l9 5"/>
+          </svg>
+          模型图鉴
+        </button>
         <button id="menu-debug" type="button" aria-controls="debug">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9"/>
@@ -115,6 +122,37 @@
           调试菜单
         </button>
         <button id="menu-resume" type="button">返回游戏</button>
+      </section>
+      <section id="gallery" hidden>
+        <nav id="gallery-types" aria-label="模型分类"></nav>
+        <div id="gallery-shelf">
+          <div id="gallery-list" role="group" aria-label="模型列表"></div>
+          <select id="gallery-pick" aria-label="选择模型"></select>
+        </div>
+        <div id="gallery-stage">
+          <canvas id="gallery-canvas" aria-label="三维模型"></canvas>
+          <div id="gallery-name" aria-live="polite"><strong></strong><small></small></div>
+          <div id="gallery-cost"></div>
+          <div id="gallery-status" role="status"></div>
+          <div id="gallery-tools">
+            <span id="gallery-hint">拖动旋转 · 滚轮缩放</span>
+            <div id="gallery-views" role="group" aria-label="视角"></div>
+          </div>
+        </div>
+        <div id="gallery-deck">
+          <div id="gallery-clips" role="group" aria-label="动作"></div>
+          <div id="gallery-transport">
+            <button id="gallery-play" type="button">暂停</button>
+            <button id="gallery-replay" type="button" aria-label="重播" title="重播">↺</button>
+            <input type="range" id="gallery-seek" min="0" max="1000" step="1" value="0" aria-label="动作进度" />
+            <output id="gallery-position" for="gallery-seek"></output>
+            <select id="gallery-rate" aria-label="播放速度">
+              <option value="0.25">0.25 ×</option>
+              <option value="0.5">0.5 ×</option>
+              <option value="1" selected>1 ×</option>
+            </select>
+          </div>
+        </div>
       </section>
       <section id="settings" hidden>
         <div role="tablist" aria-label="设置">
