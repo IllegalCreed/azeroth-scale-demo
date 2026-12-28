@@ -5,8 +5,16 @@ uniform vec3 cloth;
 varying vec3 pigment;
 varying vec3 world;
 varying vec3 normalW;
+#ifdef FACE_RIG
+attribute vec4 expression;
+uniform vec4 face;
+#endif
 void main(){
   vec3 transformed = position;
+  #ifdef FACE_RIG
+    transformed.y += dot(face.xyz,expression.xyz);
+    transformed.z += face.x*expression.w;
+  #endif
   vec3 objectNormal = normal;
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
@@ -53,6 +61,9 @@ float canopy(vec3 normal){
   float d=step(p.z,texture2D(lightDepth,uv+vec2(texel)).r);
   return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
 }
+#ifdef RANGER
+uniform vec4 face;
+#endif
 void main(){
   vec3 n=normalize(normalW), eye=normalize(cameraPosition-world);
   float top=.5+.5*n.y;
@@ -66,6 +77,11 @@ void main(){
   vec3 direct=mix(mix(vec3(.46,.69,1.),vec3(1.,.34,.22),blood),vec3(1.07,1.,.79),daylight);
   direct=mix(direct,vec3(1.23,.67,.34),twilight);
   vec3 lit=color*(.49+.41*top+.095*max(0.,dot(n,eye)))+direct*sun*(.075+.50*max(0.,dot(n,sunlight)));
+  #ifdef RANGER
+    // Soft, warm bounce for reading a face in the shade, still keyed by dusk.
+    lit+=mix(vec3(.13,.095,.074),vec3(.112,.086,.06),daylight)
+         *(.21+face.w)*max(.0,dot(n,eye));
+  #endif
   vec3 warm=firelight.xyz-world;
   float dist=dot(warm,warm);
   lit+=vec3(1.,.62,.31)*firelight.w*(.23+.82*max(0.,dot(n,normalize(warm))))/(1.+dist*.53);
@@ -1840,6 +1856,20 @@ void main(){
     #endif
     #ifdef NEEDLES
       if(paint.a < .39) discard;
+      // Thin only the needles obscuring the third-person actor. Never cut
+      // a hole in a reflection, sunlight bake or the trees behind the player.
+      #ifndef FLOOR
+      if (!baking && !reflecting && actorFeet.w > .01) {
+        vec3 sight = actorFeet.xyz + vec3(0.,1.22,0.) - cameraPosition;
+        vec3 ray = vWorld - cameraPosition;
+        float progress = dot(ray,sight)/max(.01,dot(sight,sight));
+        if (progress > 0. && progress < 1.04) {
+          float across = length(ray-progress*sight);
+          float keep = smoothstep(.40,.97,across);
+          if (coverage < (1.-keep)*actorFeet.w*(1.-smoothstep(.95,1.04,progress))) discard;
+        }
+      }
+      #endif
       detail=paint.g;
     #endif
     #ifdef FLOOR
