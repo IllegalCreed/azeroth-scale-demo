@@ -15,21 +15,21 @@
       content="浏览器实时渲染的 500 × 500 米针叶林。按 V 切换林中与全景，按 P 查看帧率。"
     />
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-tmrNcb54.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/three-core-CRX7BJru.js">
-    <link rel="modulepreload" crossorigin href="./assets/three-webgl-AyNddoL1.js">
-    <link rel="modulepreload" crossorigin href="./assets/architecture-fCd_MAsj.js">
-    <link rel="modulepreload" crossorigin href="./assets/controls-CTIeC7n7.js">
-    <link rel="modulepreload" crossorigin href="./assets/motion-BnEGicD7.js">
-    <link rel="modulepreload" crossorigin href="./assets/shaders-DqQ-QEDw.js">
-    <link rel="stylesheet" crossorigin href="./assets/controls-CVljCj0_.css">
-    <link rel="stylesheet" crossorigin href="./assets/index-uDel04KL.css">
+    <script type="module" crossorigin src="./assets/index-A1UTcG2e.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-core-ClHLYI-V.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-webgl-CCmgaFIs.js">
+    <link rel="modulepreload" crossorigin href="./assets/architecture-0KIEYf2g.js">
+    <link rel="modulepreload" crossorigin href="./assets/controls-D8MPkrPv.js">
+    <link rel="modulepreload" crossorigin href="./assets/motion-WrlENJsP.js">
+    <link rel="modulepreload" crossorigin href="./assets/shaders-DfiB49AR.js">
+    <link rel="stylesheet" crossorigin href="./assets/controls-BcflPc6Z.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-DQ7EaW4t.css">
   </head>
   <body>
     <canvas
       id="scene"
       tabindex="0"
-      aria-label="银松森林，W S 前进后退，A D 或 Q E 左右平移，左右方向键转向，空格跳跃或上浮，X 下潜，Z 交互，I 行囊，K 人物装备，F 全图快速旅行，C 切换人称，V 全图，Esc 主菜单"
+      aria-label="银松森林，W S 前进后退，A D 或 Q E 左右平移，左右方向键转向，空格跳跃或上浮，X 下潜，Z 交互，I 行囊，K 人物装备，C 切换人称，V 全图，Esc 主菜单"
     ></canvas>
     <div id="hud" hidden>
       <div class="zone">
@@ -53,13 +53,13 @@
       <div id="landmarks" role="group" aria-label="选择林地落点"></div>
       <div id="travel">
         <button type="button" id="travel-toggle" aria-expanded="false" aria-controls="travel-panel"
-          aria-label="快速旅行" aria-keyshortcuts="F" title="快速旅行 (F)">
+          aria-label="快速旅行">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true">
             <circle cx="12" cy="12" r="9" opacity=".78" />
             <path d="M12 0v4m0 16v4M0 12h4m16 0h4M6.7 17.3l3-7.6 7.6-3-3 7.6z"/>
             <path d="M9.7 9.7l7.6-3-3 7.6z" fill="currentColor"/>
           </svg>
-          快速旅行<kbd aria-hidden="true">F</kbd><span class="arrow" aria-hidden="true">⌄</span>
+          快速旅行<span class="arrow" aria-hidden="true">⌄</span>
         </button>
         <section id="travel-panel" aria-label="快速旅行目的地" hidden>
           <div class="travel-heading"><span id="travel-heading"></span><span>方位 · 直线距离</span></div>
@@ -77,7 +77,7 @@
           <small aria-label="朝向和已探索面积"></small>
         </button>
         <button type="button" id="time-toggle" aria-haspopup="dialog" aria-controls="game-menu"
-          aria-keyshortcuts="T" title="时间调试 (T)"><time id="clock"></time></button>
+          title="昼夜与天气"><time id="clock"></time></button>
         <button type="button" id="menu-toggle" aria-haspopup="dialog" aria-controls="game-menu"
           aria-keyshortcuts="Escape" aria-label="主菜单" title="主菜单 (Esc)">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
@@ -194,6 +194,7 @@
         <div role="tablist" aria-label="调试菜单">
           <button id="time-tab" role="tab" aria-selected="true" aria-controls="time-panel">时间</button>
           <button id="weather-tab" role="tab" aria-selected="false" aria-controls="weather-panel" tabindex="-1">天气</button>
+          <button id="character-tab" role="tab" aria-selected="false" aria-controls="character-panel" tabindex="-1">角色</button>
         </div>
         <div id="time-panel" role="tabpanel" aria-labelledby="time-tab">
           <div class="row">
@@ -216,8 +217,8 @@
             <button data-hour="0">双月</button>
           </div>
           <div class="row presets">
-            <button id="gaze" title="前往林窗，暂停在午夜望向双月 (G)">林间望月</button>
-            <button id="blood" aria-pressed="false" title="切换血月特效 (B)">血月</button>
+            <button id="gaze" title="前往林窗，暂停在午夜望向双月">林间望月</button>
+            <button id="blood" aria-pressed="false" title="切换血月">血月</button>
           </div>
         </div>
         <div id="weather-panel" role="tabpanel" aria-labelledby="weather-tab" hidden>
@@ -295,6 +296,19 @@
               </g>
             </svg>
           </div>
+        </div>
+        <div id="character-panel" role="tabpanel" aria-labelledby="character-tab" hidden>
+          <div class="character-row" role="group" aria-label="性别">
+            <strong>性别</strong>
+            <button type="button" data-sex="male">男性</button>
+            <button type="button" data-sex="female">女性</button>
+          </div>
+          <div id="race-options" role="group" aria-label="种族"></div>
+          <div class="character-row" id="class-options" role="group" aria-label="职业">
+            <strong>职业</strong>
+          </div>
+          <p id="character-note" role="status"></p>
+          <button id="character-apply" type="button" disabled>应用并重新载入</button>
         </div>
         <button id="performance" type="button" aria-pressed="false">显示性能数据</button>
       </section>

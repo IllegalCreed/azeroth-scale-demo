@@ -45,9 +45,11 @@ uniform float heat, enclosure, lakeY, inLake, finish;
 uniform highp sampler2D lightDepth;
 uniform mat4 sunVP;
 uniform vec4 firelight;
-varying vec3 pigment;
 varying vec3 world;
+#ifndef FIR_LIGHT
+varying vec3 pigment;
 varying vec3 normalW;
+#endif
 
 float canopy(vec3 normal){
   vec3 p=(sunVP*vec4(world,1.)).xyz*.5+.5;
@@ -64,7 +66,7 @@ float canopy(vec3 normal){
 #ifdef RANGER
 uniform vec4 face;
 #endif
-void main(){
+vec3 scoutLight(vec3 pigment,vec3 normalW){
   vec3 n=normalize(normalW), eye=normalize(cameraPosition-world);
   float top=.5+.5*n.y;
   float rim=pow(1.-max(0.,dot(n,eye)),3.);
@@ -91,8 +93,13 @@ void main(){
   c+=direct*(.05+.39*finish+.08*wetness)*sparkle*sun;
   float submerged=inLake*smoothstep(-.03,.23,lakeY-world.y);
   c=mix(c,c*vec3(.5,.86,.96)+vec3(.01,.05,.06),submerged);
-  gl_FragColor=vec4(c,1.);
+  return c;
 }
+#ifndef FIR_LIGHT
+void main(){
+  gl_FragColor=vec4(scoutLight(pigment,normalW),1.);
+}
+#endif
 `,n=`// Project in metres on each wall. Stains continue through the timber
 // bays, but the brick courses underneath the render remain horizontal.
 #ifdef DETAIL

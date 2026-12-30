@@ -33,9 +33,9 @@ Open **Main menu** on the minimap or press `Esc` while exploring. In **Settings 
 
 ## Your first walk
 
-Move with `WASD` and drag to look around. Click the minimap or press `V` to see the whole forest. Click the minimap again or press `Esc` to return to your character. To travel elsewhere, choose a place name or double-click the ground on the map. Press `R` while exploring to return to the entrance.
+Move with `WASD` and drag to look around. Click the minimap or press `V` to see the whole forest. Click the minimap again or press `Esc` to return to your character. To travel elsewhere, choose a place name or double-click the ground on the map.
 
-Choose **Fast travel** in the upper left of the map. Pressing `F` opens the map and destination list together. Then press the destination key shown below.
+Open **Fast travel** in the upper left of the map and select a destination by name. Each entry shows the direction and distance from your character.
 
 <table>
   <tr>
@@ -46,38 +46,38 @@ Choose **Fast travel** in the upper left of the map. Pressing `F` opens the map 
     </td>
     <td width="50%" valign="top">
       <img src="screenshots/camp.jpg" width="100%" alt="Tents and crates around a campfire at dusk"><br>
-      <strong>Forest Camp</strong> · <kbd>F</kbd> → <kbd>6</kbd><br>
+      <strong>Forest Camp</strong><br>
       By day, a thread of smoke rises from the ashes. Set the clock to dusk and watch the firelight spread across the tents.
     </td>
   </tr>
   <tr>
     <td valign="top">
       <a href="https://illegalcreed.github.io/azeroth-scale-demo/?farm=yard&amp;lang=en"><img src="screenshots/farmstead.jpg" width="100%" alt="A farmhouse, stone well and windmill"></a><br>
-      <strong>Abandoned Farm</strong> · <kbd>F</kbd> → <kbd>B</kbd><br>
+      <strong>Abandoned Farm</strong><br>
       Pass the well and step inside. Take the wooden stairs up to the sleeping quarters or down to the oak barrels in the cellar.
     </td>
     <td valign="top">
       <img src="screenshots/withered.jpg" width="100%" alt="Split bark and shelf fungi on the northern slope"><br>
-      <strong>Blighted Pines</strong> · <kbd>F</kbd> → <kbd>3</kbd><br>
+      <strong>Blighted Pines</strong><br>
       Watch the grass thin out as you climb the northern slope. A fallen deer lies between two old pines.
     </td>
   </tr>
   <tr>
     <td valign="top">
       <img src="screenshots/graveyard.jpg" width="100%" alt="A stone path leads past broken iron gates"><br>
-      <strong>Pineshade Cemetery</strong> · <kbd>F</kbd> → <kbd>G</kbd><br>
+      <strong>Pineshade Cemetery</strong><br>
       Look left for an open grave just beyond the gates. Follow the stone path through the arch to find the stairs.
     </td>
     <td valign="top">
       <img src="screenshots/crypt.jpg" width="100%" alt="Candlelit burial niches around a stone sarcophagus"><br>
-      <strong>Crypt</strong> · <kbd>F</kbd> → <kbd>U</kbd><br>
+      <strong>Crypt</strong><br>
       Look for coffins recessed into the walls. To return, head west through the passage and turn left at the stairs.
     </td>
   </tr>
   <tr>
     <td valign="top">
       <img src="screenshots/lakeshore.jpg" width="100%" alt="Ducks among cattails and water lilies at sunrise"><br>
-      <strong>Lordamere Lake</strong> · <kbd>F</kbd> → <kbd>0</kbd><br>
+      <strong>Lordamere Lake</strong><br>
       Visit the eastern shore at dawn. Wade past the cattails and you will start floating as the lakebed drops away.
     </td>
     <td valign="top">
@@ -93,17 +93,11 @@ Choose **Fast travel** in the upper left of the map. Pressing `F` opens the map 
 <details>
 <summary><strong>All 13 fast travel destinations</strong></summary>
 
-| After F | Destination | After F | Destination |
-| --- | --- | --- | --- |
-| `1` | Forest Entrance | `8` | Camp Trail |
-| `2` | Northwest Cave | `9` | Cavern Hall |
-| `3` | Blighted Pines | `0` | Lordamere Lake |
-| `4` | Eastern Slope | `B` | Abandoned Farm |
-| `5` | Lowland Meadow | `G` | Pineshade Cemetery |
-| `6` | Forest Camp | `U` | Crypt |
-| `7` | Old Crossroads | | |
+- **Woodland and trails** · Forest Entrance, Blighted Pines, Eastern Slope, Lowland Meadow, Forest Camp, Old Crossroads, Camp Trail
+- **Farm and cemetery** · Abandoned Farm, Pineshade Cemetery, Crypt
+- **Caves and lake** · Northwest Cave, Cavern Hall, Lordamere Lake
 
-Choose **Go back** to return to your previous location. With the menu closed, `G` takes you to the moon lookout and `B` toggles the blood moon.
+Choose **Go back** to return to your previous location. Find **Moon lookout** and **Blood moon** under **Debug menu → Time**.
 
 ![Blue crystals reflected in the shallow pool inside Cavern Hall](screenshots/cavern.jpg)
 
@@ -111,7 +105,7 @@ Choose **Go back** to return to your previous location. With the menu closed, `G
 
 ## Watch the old road disappear under snow
 
-Press `F`, then `7`. Press `T` to open the debug menu and choose **Weather → Snow**. Snow catches on the branches and gradually fills the gaps between the paving stones. Turn the wind compass and watch the snowflakes change course with the trees.
+Travel to **Old Crossroads**. Click the minimap clock to open the debug menu and choose **Weather → Snow**. Snow catches on the branches and gradually fills the gaps between the paving stones. Turn the wind compass and watch the snowflakes change course with the trees.
 
 | Clear | After snowfall |
 | --- | --- |
@@ -128,7 +122,8 @@ A day lasts **eight minutes** by default. Turn on sound to hear the last birds g
 | Swim | Look down and swim forward or hold `X` to dive. Release movement keys to hold depth. Hold `Space` to surface. |
 | Change view | Scroll or press `C` to switch perspectives. In Overview, drag to orbit, right-drag to pan, scroll to zoom and use `[` and `]` to inspect buried objects. |
 | Training | [Start at the dummy](https://illegalcreed.github.io/azeroth-scale-demo/?training&lang=en). Left-click or press `Tab` to target it. Face it at close range and right-click it or press `1` for auto-attack. The warrior’s starting abilities use `1` through `6`. Press `K` for character stats. |
-| Time | Press `T` or click the minimap clock to open **Debug menu → Time**. Pause, scrub, change speed or jump to sunrise, noon, sunset or the twin moons. |
+| Character | Click the minimap clock and open **Debug menu → Character**. Choose from eight races, two body types and two solo classes, Warrior and Mage. Apply to reload. Appearance changes keep your gear and progress. Each class has its own save. |
+| Time | Click the minimap clock to open **Debug menu → Time**. Pause, scrub, change speed or jump to sunrise, noon, sunset or the twin moons. |
 | Weather | Weather varies by default. Most showers stay light, and snow is rare. In **Debug menu → Weather**, set a preset or adjust the sliders. Choose **Random** to resume or **Daily cycle** to repeat the same weather each day. |
 | Wind and lens | Set the direction the wind blows towards. In **Settings**, toggle droplets, frost and underwater lens effects. Overview stays clear. |
 | Audio | `M` toggles sound, off by default. Adjust music and ambience separately in **Settings → Sound**. |
